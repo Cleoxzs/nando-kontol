@@ -1,38 +1,17 @@
 /* ==========================================================================
-   1. SILKY 60FPS MOUSE-REACTIVE FLUX GLASS HERO (ZERO PIXELATION, ZERO LAG)
+   1. HOVER-ONLY GLASS LIGHT HALO ON HERO (ZERO IDLE/MOVING ANIMATION)
    ========================================================================== */
-(function initFluxHero() {
+(function initFluxHeroHover() {
   const hero = document.getElementById('home');
-  const plume = document.getElementById('fluxPlumeLayer');
   const cursorGlass = document.getElementById('fluxCursorGlass');
-  if (!hero) return;
-
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) return;
+  if (!hero || !cursorGlass) return;
 
   hero.addEventListener('pointermove', (e) => {
     const rect = hero.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-
-    if (cursorGlass) {
-      cursorGlass.style.setProperty('--fx', `${(nx * 100).toFixed(2)}%`);
-      cursorGlass.style.setProperty('--fy', `${(ny * 100).toFixed(2)}%`);
-    }
-
-    if (plume) {
-      const dx = (nx - 0.5) * 24;
-      const dy = (ny - 0.5) * 18;
-      plume.style.setProperty('--px', `${dx.toFixed(1)}px`);
-      plume.style.setProperty('--py', `${dy.toFixed(1)}px`);
-    }
-  });
-
-  hero.addEventListener('pointerleave', () => {
-    if (plume) {
-      plume.style.setProperty('--px', '0px');
-      plume.style.setProperty('--py', '0px');
-    }
+    const nx = ((e.clientX - rect.left) / rect.width) * 100;
+    const ny = ((e.clientY - rect.top) / rect.height) * 100;
+    cursorGlass.style.setProperty('--fx', `${nx.toFixed(2)}%`);
+    cursorGlass.style.setProperty('--fy', `${ny.toFixed(2)}%`);
   });
 })();
 
