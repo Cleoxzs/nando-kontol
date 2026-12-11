@@ -165,16 +165,16 @@ img {
     0 20px 50px -16px rgba(0, 0, 0, 0.78);
 }
 
-@supports (backdrop-filter: blur(18px)) {
+@supports (backdrop-filter: blur(12px)) {
   .glass-surface {
     background: linear-gradient(
       135deg,
-      rgba(26, 20, 17, 0.74) 0%,
-      rgba(15, 12, 10, 0.66) 65%,
+      rgba(26, 20, 17, 0.78) 0%,
+      rgba(15, 12, 10, 0.70) 65%,
       rgba(232, 93, 42, 0.08) 100%
     );
-    backdrop-filter: blur(20px) saturate(135%);
-    -webkit-backdrop-filter: blur(20px) saturate(135%);
+    backdrop-filter: blur(12px) saturate(125%);
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
   }
 }
 
@@ -552,6 +552,7 @@ img {
 .section-block {
   position: relative;
   overflow: hidden;
+  contain: layout paint;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   background: var(--bg-obsidian);
 }

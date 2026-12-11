@@ -98,23 +98,31 @@
         grad += normalize(ap - cp + 0.0001) * ring * 6.0;
       }
 
+      // Smooth edge fade near viewport borders so the glass never hits a hard frame edge
+      float edgeFade =
+        smoothstep(0.0, 0.08, uv.x) *
+        smoothstep(1.0, 0.92, uv.x) *
+        smoothstep(0.0, 0.08, uv.y) *
+        smoothstep(1.0, 0.92, uv.y);
+
       // Smooth threshold into glass dome height
-      float h = smoothstep(0.68, 1.45, field);
+      float h = smoothstep(0.62, 1.55, field) * edgeFade;
       if (h < 0.002) {
         gl_FragColor = orig;
         return;
       }
 
-      // Normalize analytical gradient into smooth 3D glass surface normal
-      vec2 nxy = clamp(-grad * 0.055, vec2(-1.2), vec2(1.2));
-      vec3 normal = normalize(vec3(nxy, 0.55));
+      // Isotropic smooth normal (NO boxy clamp() artifact!)
+      float gLen = length(grad);
+      vec2 smoothDir = grad / (gLen + 5.5);
+      vec3 normal = normalize(vec3(-smoothDir * 1.15, 0.65));
 
-      // Snell-like refraction + crisp RGB chromatic dispersion
-      float refractStrength = 0.075 * h;
+      // Silky liquid refraction + crisp RGB chromatic dispersion (Speeld Studio style)
+      float refractStrength = 0.068 * h;
       vec2 baseOffset = normal.xy * refractStrength;
-      vec2 uvR = clamp(uv + baseOffset * 1.22, 0.001, 0.999);
-      vec2 uvG = clamp(uv + baseOffset, 0.001, 0.999);
-      vec2 uvB = clamp(uv + baseOffset * 0.78, 0.001, 0.999);
+      vec2 uvR = clamp(uv + baseOffset * 1.18, 0.002, 0.998);
+      vec2 uvG = clamp(uv + baseOffset, 0.002, 0.998);
+      vec2 uvB = clamp(uv + baseOffset * 0.82, 0.002, 0.998);
 
       vec4 sR = texture2D(u_texture, uvR);
       vec4 sG = texture2D(u_texture, uvG);
@@ -123,34 +131,34 @@
       vec3 refracted = vec3(sR.r, sG.g, sB.b);
       float refractedAlpha = max(max(sR.a, sG.a), sB.a);
 
-      // Edge prism & specular highlights
-      float edgeMask = smoothstep(0.02, 0.32, h) * (1.0 - smoothstep(0.35, 0.9, h));
+      // Soft organic rim prism & specular highlights
+      float edgeMask = smoothstep(0.03, 0.35, h) * (1.0 - smoothstep(0.40, 0.92, h));
       vec3 prismTint = vec3(
-        abs(normal.x + normal.y) * 0.36,
-        abs(normal.y) * 0.18,
-        abs(normal.x - normal.y) * 0.32
+        abs(normal.x + normal.y) * 0.34,
+        abs(normal.y) * 0.16,
+        abs(normal.x - normal.y) * 0.30
       );
 
       vec3 half1 = normalize(vec3(-0.36, -0.52, 1.38));
       vec3 half2 = normalize(vec3(0.68, 0.20, 1.24));
       float spec1 = pow(max(dot(normal, half1), 0.0), 36.0);
       float spec2 = pow(max(dot(normal, half2), 0.0), 14.0);
-      float fresnel = pow(1.0 - max(normal.z, 0.0), 2.5);
+      float fresnel = pow(1.0 - max(normal.z, 0.0), 2.4);
 
-      vec3 glassBody = vec3(0.08, 0.055, 0.045) * 0.5;
-      vec3 glassCol = mix(glassBody, refracted * 1.15, refractedAlpha);
-      glassCol += prismTint * edgeMask * 0.9;
-      glassCol += vec3(1.0, 0.96, 0.92) * spec1 * 0.68 * h;
-      glassCol += vec3(0.96, 0.40, 0.18) * spec2 * 0.42 * h;
-      glassCol += mix(vec3(0.95, 0.45, 0.22), vec3(1.0, 0.97, 0.93), 0.5) * fresnel * 0.6 * edgeMask;
+      vec3 glassBody = vec3(0.08, 0.055, 0.045) * 0.45;
+      vec3 glassCol = mix(glassBody, refracted * 1.14, refractedAlpha);
+      glassCol += prismTint * edgeMask * 0.82;
+      glassCol += vec3(1.0, 0.96, 0.92) * spec1 * 0.65 * h;
+      glassCol += vec3(0.96, 0.40, 0.18) * spec2 * 0.38 * h;
+      glassCol += mix(vec3(0.95, 0.45, 0.22), vec3(1.0, 0.97, 0.93), 0.5) * fresnel * 0.55 * edgeMask;
 
       float glassAlpha = clamp(
-        refractedAlpha + (0.12 * h) + (edgeMask * 0.36) + (spec1 * 0.6 * h) + (spec2 * 0.32 * h),
+        refractedAlpha + (0.10 * h) + (edgeMask * 0.32) + (spec1 * 0.55 * h) + (spec2 * 0.28 * h),
         0.0,
         1.0
       );
 
-      float blend = smoothstep(0.0, 0.15, h);
+      float blend = smoothstep(0.0, 0.18, h);
       gl_FragColor = vec4(mix(orig.rgb, glassCol, blend), mix(orig.a, glassAlpha, blend));
     }
   `;
@@ -353,22 +361,29 @@
     clickTime = performance.now() * 0.001;
   });
 
-  const startTime = performance.now() * 0.001;
+  let simTime = 0;
+  let lastNow = performance.now() * 0.001;
   let heroVisible = true;
   let rafId = 0;
 
   function drawFrame() {
     const now = performance.now() * 0.001;
-    const elapsed = now - startTime;
+    // Clamp delta time so frame spikes never cause visual jumps
+    const dt = Math.min(Math.max(now - lastNow, 0), 0.033);
+    lastNow = now;
+    if (!paused) {
+      simTime += dt;
+    }
 
-    mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.14;
-    mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.14;
-    mouseActiveCurrent += (mouseActiveTarget - mouseActiveCurrent) * 0.1;
+    const lerpFactor = 1.0 - Math.exp(-dt * 9.0);
+    mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * lerpFactor;
+    mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * lerpFactor;
+    mouseActiveCurrent += (mouseActiveTarget - mouseActiveCurrent) * lerpFactor;
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uTime, elapsed);
+    gl.uniform1f(uTime, simTime);
     gl.uniform2f(uMouse, mouseCurrent.x, mouseCurrent.y);
     gl.uniform1f(uMouseActive, mouseActiveCurrent);
     gl.uniform2f(uClickPos, clickPos.x, clickPos.y);
