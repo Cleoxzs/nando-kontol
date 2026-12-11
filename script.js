@@ -277,16 +277,19 @@
 
     // Solid high-contrast Bricolage Grotesque display typography (H2 compliant)
     const isMobile = rect.width < 640;
+    const isTablet = rect.width >= 640 && rect.width < 1024;
     const fontSize = isMobile
-      ? Math.min(w * 0.18, 120 * dpr)
-      : Math.min(w * 0.135, 225 * dpr);
+      ? Math.min(w * 0.165, 92 * dpr)
+      : isTablet
+      ? Math.min(w * 0.135, 145 * dpr)
+      : Math.min(w * 0.125, 200 * dpr);
 
     ctx.font = `700 ${fontSize}px "Bricolage Grotesque", sans-serif`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
 
     const word1 = ['N', 'A', 'N', 'D', 'O'];
-    const letterSpacing = fontSize * 0.03;
+    const letterSpacing = fontSize * 0.025;
     let totalW1 = 0;
     const widths1 = word1.map((ch) => {
       const m = ctx.measureText(ch).width;
@@ -295,8 +298,8 @@
     });
     totalW1 -= letterSpacing;
 
-    let cursorX = isMobile ? (w - totalW1) * 0.5 : padX + gridW * 0.04;
-    const line1Y = h * 0.45;
+    let cursorX = isMobile ? (w - totalW1) * 0.5 : padX + gridW * 0.03;
+    const line1Y = isMobile ? h * 0.34 : h * 0.42;
 
     word1.forEach((ch, idx) => {
       ctx.fillStyle = idx === 3 ? '#E85D2A' : '#F5F2EE';
@@ -306,14 +309,14 @@
       cursorX += widths1[idx] + letterSpacing;
     });
 
-    const subFontSize = fontSize * 0.52;
+    const subFontSize = fontSize * 0.5;
     ctx.font = `600 ${subFontSize}px "Bricolage Grotesque", sans-serif`;
     ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
     ctx.shadowBlur = 10 * dpr;
     ctx.fillStyle = '#F5F2EE';
     const line2Text = 'STUDIO';
     const w2 = ctx.measureText(line2Text).width;
-    const line2X = isMobile ? (w - w2) * 0.5 : padX + gridW * 0.044;
+    const line2X = isMobile ? (w - w2) * 0.5 : padX + gridW * 0.034;
     ctx.fillText(line2Text, line2X, line1Y + fontSize * 0.72);
     ctx.shadowBlur = 0;
 
@@ -404,8 +407,38 @@
 })();
 
 /* ==========================================================================
-   2. GLASS CARD CURSOR SHEEN
+   2. MOBILE NAVIGATION DRAWER & GLASS CARD CURSOR SHEEN
    ========================================================================== */
+const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+const mobileNavDrawer = document.getElementById('mobileNavDrawer');
+const menuIconOpen = document.getElementById('menuIconOpen');
+const menuIconClose = document.getElementById('menuIconClose');
+
+function setMobileMenu(open) {
+  if (!mobileMenuBtn || !mobileNavDrawer) return;
+  mobileNavDrawer.hidden = !open;
+  mobileMenuBtn.setAttribute('aria-expanded', String(open));
+  mobileMenuBtn.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+  if (menuIconOpen) menuIconOpen.hidden = open;
+  if (menuIconClose) menuIconClose.hidden = !open;
+}
+
+mobileMenuBtn?.addEventListener('click', () => {
+  const isOpen = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+  setMobileMenu(!isOpen);
+});
+
+mobileNavDrawer?.querySelectorAll('a').forEach((link) => {
+  link.addEventListener('click', () => setMobileMenu(false));
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && mobileNavDrawer && !mobileNavDrawer.hidden) {
+    setMobileMenu(false);
+    mobileMenuBtn?.focus();
+  }
+});
+
 function attachGlassSheen(root = document) {
   root.querySelectorAll('.glass-card').forEach((card) => {
     card.addEventListener('mousemove', (e) => {
