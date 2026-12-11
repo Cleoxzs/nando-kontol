@@ -63,92 +63,85 @@
     </header>
 
     <main id="main-content">
-      <!-- SECTION 1: HERO — TACTILE DARK METALLIC PORTFOLIO FOLDER ON SQUARE GRID -->
-      <section id="home" class="hero-section square-grid" aria-label="Portfolio Folder Hero">
-        <div class="hero-ambient-glow" aria-hidden="true"></div>
+      <!-- SECTION 1: HERO — SWISS FLUX EDITORIAL + FROSTED GLASSMORPHISM (INFINITE RESOLUTION, ZERO PIXELATION) -->
+      <section id="home" class="hero-flux" aria-label="Nando Studio Flux Series Hero">
+        <!-- Procedural SVG film grain (crisp at any DPI) -->
+        <div class="flux-grain" aria-hidden="true"></div>
 
-        <div class="hero-stage">
-          <!-- Interactive 2-Layer Portfolio Folder -->
-          <div class="folder-wrapper" id="folderWrapper">
-            <!-- Back brushed-metal folder plate -->
-            <div class="folder-back" aria-hidden="true">
-              <div class="folder-back-tab">
-                <svg class="folder-monogram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M5 19V5l14 14V5" />
+        <!-- Resolution-independent organic luminous Flux plume (WebGL/SVG + mouse-reactive glass light) -->
+        <div class="flux-plume-layer" id="fluxPlumeLayer" aria-hidden="true">
+          <svg class="flux-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <filter id="fluxBlur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="52" />
+              </filter>
+              <linearGradient id="fluxGrad" x1="15%" y1="88%" x2="82%" y2="16%">
+                <stop offset="0%" stop-color="#c8c8ce" stop-opacity="0.72" />
+                <stop offset="45%" stop-color="#f2f2f5" stop-opacity="0.92" />
+                <stop offset="80%" stop-color="#d4d4da" stop-opacity="0.78" />
+                <stop offset="100%" stop-color="#8c8c94" stop-opacity="0.35" />
+              </linearGradient>
+            </defs>
+            <g filter="url(#fluxBlur)" id="fluxOrganicGroup">
+              <path
+                d="M250,790 C310,660 440,520 590,410 C750,295 920,210 1070,175 C1165,155 1190,235 1150,335 C1100,455 1220,475 1140,590 C1050,715 860,720 675,705 C490,690 360,795 250,790 Z"
+                fill="url(#fluxGrad)"
+              />
+              <ellipse cx="830" cy="450" rx="220" ry="130" transform="rotate(-28 830 450)" fill="#ffffff" fill-opacity="0.42" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Pure crystal mouse-following glass light sheen (zero orange dots) -->
+        <div class="flux-cursor-glass" id="fluxCursorGlass" aria-hidden="true"></div>
+
+        <!-- Swiss Architectural Crosshair Hairlines (1px crisp vector) -->
+        <div class="flux-vline" aria-hidden="true"></div>
+        <div class="flux-hline" aria-hidden="true"></div>
+        <div class="flux-crosshair" aria-hidden="true"></div>
+
+        <!-- Top Editorial Metadata Row matching reference -->
+        <div class="flux-top-meta">
+          <div class="flux-coord" aria-hidden="true">6.2088&deg; S, 106.8456&deg; E</div>
+          <span class="flux-series">PHASE II &mdash; FLUX SERIES</span>
+          <span class="flux-year">&copy;2026</span>
+        </div>
+
+        <!-- Main Glassmorphic Editorial Centerpiece -->
+        <div class="flux-main">
+          <div class="flux-glass-panel glass-surface">
+            <p class="tech-label flux-kicker">NANDO STUDIO &mdash; PORTFOLIO ARCHIVE</p>
+            <h1 class="flux-headline">
+              DESIGN THAT<br />
+              REFUSES TO BE<br />
+              REPLACEABLE
+            </h1>
+            <p class="flux-lead">
+              Art Direction, Brand Systems, &amp; Interactive Web crafted with tactile glassmorphism and architectural precision.
+            </p>
+            <div class="flux-actions">
+              <a href="#projects" class="btn-ember">
+                <span>Explore Projects</span>
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M7 17L17 7M7 7h10v10" />
                 </svg>
-              </div>
-              <div class="folder-back-body">
-                <svg class="folder-corner-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M7 7l10 10M17 7v10H7" />
-                </svg>
-              </div>
+              </a>
+              <a href="#about" class="btn-outline">
+                <span>About Me</span>
+              </a>
             </div>
-
-            <!-- Inner peek smoked-glass dossier sheets -->
-            <div class="folder-peek-sheet sheet-1" aria-hidden="true"></div>
-            <div class="folder-peek-sheet sheet-2" aria-hidden="true"></div>
-
-            <!-- Front matte-obsidian folder cover -->
-            <div class="folder-front" id="folderFront">
-              <div class="folder-front-tab" aria-hidden="true"></div>
-              <div class="folder-front-body">
-                <p class="folder-subtitle">
-                  Art Director <span class="sep">|</span> Brand Designer <span class="sep">|</span> Creative Dev
-                </p>
-
-                <!-- Real-Time WebGL Liquid Glass Refraction directly over "Portfolio" -->
-                <div class="folder-title-stage" id="liquidStage">
-                  <canvas
-                    id="liquidGlassCanvas"
-                    class="folder-liquid-canvas"
-                    role="img"
-                    aria-label="Portfolio dengan efek refraksi liquid glass"
-                  ></canvas>
-                  <h1 class="folder-title-fallback" id="heroFallback" hidden>Portfolio</h1>
-                  <h1 class="sr-only">NANDO — Portfolio 2026</h1>
-                </div>
-
-                <div class="folder-footer-row">
-                  <a href="#projects" class="folder-open-link">
-                    <span>Open Projects</span>
-                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                      <path d="M7 17L17 7M7 7h10v10" />
-                    </svg>
-                  </a>
-                  <span class="folder-year">2026</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Studio-lit hand resting over bottom-right edge of folder -->
-            <img
-              src="images/folder-hand.jpg"
-              alt=""
-              aria-hidden="true"
-              class="folder-hand-overlay"
-            />
           </div>
         </div>
 
-        <!-- Bottom bar matching reference bottom-left signature + scroll & glass toggle -->
-        <div class="hero-bottom-bar">
-          <div class="hero-signature">
-            <span class="sig-strong">NANDO</span>
-            <span class="sep">|</span>
-            <span class="sig-muted">CREATIVE STUDIO</span>
-          </div>
-
-          <div class="hero-controls">
-            <button type="button" id="toggleGlassBtn" class="btn-subtle" aria-pressed="false">
-              <span id="toggleGlassLabel">Pause Glass</span>
-            </button>
-            <a href="#about" class="scroll-cue" aria-label="Scroll to About me">
-              <span>Scroll</span>
-              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M12 5v14M5 12l7 7 7-7" />
-              </svg>
-            </a>
-          </div>
+        <!-- Bottom Editorial Signature Row matching reference -->
+        <div class="flux-bottom-meta">
+          <span class="flux-made-by">MADE BY @NANDO</span>
+          <a href="#about" class="flux-scroll-link" aria-label="Scroll to About me">
+            <span>SCROLL</span>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 5v14M5 12l7 7 7-7" />
+            </svg>
+          </a>
         </div>
       </section>
 

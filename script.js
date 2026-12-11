@@ -1,330 +1,39 @@
 /* ==========================================================================
-   1. SILKY 60FPS WEBGL LIQUID GLASS REFRACTION ON FOLDER "Portfolio" TITLE
-   Single-pass analytical metaballs + isotropic smooth normal + edge fade
+   1. SILKY 60FPS MOUSE-REACTIVE FLUX GLASS HERO (ZERO PIXELATION, ZERO LAG)
    ========================================================================== */
-(function initFolderLiquidGlass() {
-  const stage = document.getElementById('liquidStage');
-  const canvas = document.getElementById('liquidGlassCanvas');
-  const fallback = document.getElementById('heroFallback');
-  const toggleBtn = document.getElementById('toggleGlassBtn');
-  const toggleLabel = document.getElementById('toggleGlassLabel');
-  if (!stage || !canvas) return;
-
-  const gl = canvas.getContext('webgl', {
-    antialias: true,
-    alpha: true,
-    premultipliedAlpha: false,
-    powerPreference: 'high-performance',
-  });
-
-  if (!gl) {
-    if (fallback) fallback.hidden = false;
-    return;
-  }
-
-  const VERTEX_SHADER = `
-    attribute vec2 a_position;
-    varying vec2 v_uv;
-    void main() {
-      v_uv = a_position * 0.5 + 0.5;
-      v_uv.y = 1.0 - v_uv.y;
-      gl_Position = vec4(a_position, 0.0, 1.0);
-    }
-  `;
-
-  const FRAGMENT_SHADER = `
-    precision mediump float;
-
-    varying vec2 v_uv;
-    uniform sampler2D u_texture;
-    uniform vec2 u_resolution;
-    uniform float u_time;
-    uniform vec2 u_mouse;
-    uniform float u_mouseActive;
-    uniform float u_staticMode;
-
-    void addBlob(vec2 p, vec2 center, float r2, inout float field, inout vec2 grad) {
-      vec2 diff = p - center;
-      float d2 = dot(diff, diff) + 0.008;
-      float inv = r2 / d2;
-      field += inv;
-      grad += diff * (-2.0 * inv / d2);
-    }
-
-    void main() {
-      vec2 uv = v_uv;
-      vec4 orig = texture2D(u_texture, uv);
-
-      if (u_staticMode > 0.5) {
-        gl_FragColor = orig;
-        return;
-      }
-
-      float t = u_time;
-      float aspect = u_resolution.x / max(u_resolution.y, 1.0);
-      vec2 ap = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
-
-      float field = 0.0;
-      vec2 grad = vec2(0.0);
-
-      // Gentle liquid glass wave sweeping smoothly across "Portfolio"
-      float cycle = mod(t * 0.45, 6.28318);
-      float sweepX = sin(cycle) * (0.48 * aspect);
-      float sweepY = cos(cycle * 2.0) * 0.08;
-
-      addBlob(ap, vec2(sweepX, sweepY), 0.032, field, grad);
-      addBlob(ap, vec2(sweepX + 0.22 * cos(t * 1.1), sweepY + 0.12 * sin(t * 1.3)), 0.020, field, grad);
-      addBlob(ap, vec2(sweepX - 0.18 * sin(t * 0.9), sweepY - 0.10 * cos(t * 1.2)), 0.016, field, grad);
-
-      // Cursor-following liquid glass lens
-      if (u_mouseActive > 0.01) {
-        vec2 mp = vec2((u_mouse.x - 0.5) * aspect, u_mouse.y - 0.5);
-        addBlob(ap, mp, 0.030 * u_mouseActive, field, grad);
-      }
-
-      // Soft border fade so glass never hits a hard edge
-      float edgeFade =
-        smoothstep(0.0, 0.10, uv.x) *
-        smoothstep(1.0, 0.90, uv.x) *
-        smoothstep(0.0, 0.14, uv.y) *
-        smoothstep(1.0, 0.86, uv.y);
-
-      float h = smoothstep(0.65, 1.55, field) * edgeFade;
-      if (h < 0.002) {
-        gl_FragColor = orig;
-        return;
-      }
-
-      // Smooth isotropic normal (zero boxy clamp artifact)
-      float gLen = length(grad);
-      vec2 smoothDir = grad / (gLen + 5.0);
-      vec3 normal = normalize(vec3(-smoothDir * 1.1, 0.68));
-
-      float refractStrength = 0.062 * h;
-      vec2 baseOffset = normal.xy * refractStrength;
-      vec2 uvR = clamp(uv + baseOffset * 1.18, 0.002, 0.998);
-      vec2 uvG = clamp(uv + baseOffset, 0.002, 0.998);
-      vec2 uvB = clamp(uv + baseOffset * 0.82, 0.002, 0.998);
-
-      vec4 sR = texture2D(u_texture, uvR);
-      vec4 sG = texture2D(u_texture, uvG);
-      vec4 sB = texture2D(u_texture, uvB);
-
-      vec3 refracted = vec3(sR.r, sG.g, sB.b);
-      float refractedAlpha = max(max(sR.a, sG.a), sB.a);
-
-      float edgeMask = smoothstep(0.04, 0.36, h) * (1.0 - smoothstep(0.42, 0.92, h));
-      vec3 prismTint = vec3(
-        abs(normal.x + normal.y) * 0.30,
-        abs(normal.y) * 0.18,
-        abs(normal.x - normal.y) * 0.28
-      );
-
-      vec3 half1 = normalize(vec3(-0.36, -0.52, 1.38));
-      float spec1 = pow(max(dot(normal, half1), 0.0), 34.0);
-      float fresnel = pow(1.0 - max(normal.z, 0.0), 2.4);
-
-      vec3 glassBody = vec3(0.11, 0.11, 0.12) * 0.45;
-      vec3 glassCol = mix(glassBody, refracted * 1.12, refractedAlpha);
-      glassCol += prismTint * edgeMask * 0.72;
-      glassCol += vec3(1.0, 0.98, 0.96) * spec1 * 0.62 * h;
-      glassCol += vec3(0.95, 0.50, 0.28) * fresnel * 0.38 * edgeMask;
-
-      float glassAlpha = clamp(
-        refractedAlpha + (0.08 * h) + (edgeMask * 0.26) + (spec1 * 0.45 * h),
-        0.0,
-        1.0
-      );
-
-      float blend = smoothstep(0.0, 0.18, h);
-      gl_FragColor = vec4(mix(orig.rgb, glassCol, blend), mix(orig.a, glassAlpha, blend));
-    }
-  `;
-
-  function compileShader(type, source) {
-    const shader = gl.createShader(type);
-    if (!shader) return null;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      gl.deleteShader(shader);
-      return null;
-    }
-    return shader;
-  }
-
-  const vs = compileShader(gl.VERTEX_SHADER, VERTEX_SHADER);
-  const fs = compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-  if (!vs || !fs) {
-    if (fallback) fallback.hidden = false;
-    return;
-  }
-
-  const program = gl.createProgram();
-  gl.attachShader(program, vs);
-  gl.attachShader(program, fs);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    if (fallback) fallback.hidden = false;
-    return;
-  }
-  gl.useProgram(program);
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-
-  const buffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-    gl.STATIC_DRAW
-  );
-  const posLoc = gl.getAttribLocation(program, 'a_position');
-  gl.enableVertexAttribArray(posLoc);
-  gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-  const sourceCanvas = document.createElement('canvas');
-  const ctx = sourceCanvas.getContext('2d');
-
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-
-  function renderTitleTexture() {
-    if (!ctx) return;
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const w = Math.max(1, Math.floor(rect.width * dpr));
-    const h = Math.max(1, Math.floor(rect.height * dpr));
-
-    canvas.width = w;
-    canvas.height = h;
-    sourceCanvas.width = w;
-    sourceCanvas.height = h;
-    gl.viewport(0, 0, w, h);
-
-    ctx.clearRect(0, 0, w, h);
-
-    // Bold tight-tracked "Portfolio" matching reference cover
-    const fontSize = Math.min(w * 0.215, h * 0.68);
-    ctx.font = `700 ${fontSize}px "Bricolage Grotesque", sans-serif`;
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#ECECEF';
-
-    const text = 'Portfolio';
-    const x = w * 0.04;
-    const y = h * 0.48;
-    ctx.fillText(text, x, y);
-
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceCanvas);
-  }
-
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(renderTitleTexture);
-  }
-  renderTitleTexture();
-  window.addEventListener('resize', renderTitleTexture);
-
-  const uRes = gl.getUniformLocation(program, 'u_resolution');
-  const uTime = gl.getUniformLocation(program, 'u_time');
-  const uMouse = gl.getUniformLocation(program, 'u_mouse');
-  const uMouseActive = gl.getUniformLocation(program, 'u_mouseActive');
-  const uStaticMode = gl.getUniformLocation(program, 'u_staticMode');
+(function initFluxHero() {
+  const hero = document.getElementById('home');
+  const plume = document.getElementById('fluxPlumeLayer');
+  const cursorGlass = document.getElementById('fluxCursorGlass');
+  if (!hero) return;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let paused = prefersReduced;
+  if (prefersReduced) return;
 
-  if (toggleBtn && toggleLabel && paused) {
-    toggleBtn.setAttribute('aria-pressed', 'true');
-    toggleLabel.textContent = 'Play Glass';
-  }
+  hero.addEventListener('pointermove', (e) => {
+    const rect = hero.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
 
-  const mouseTarget = { x: 0.5, y: 0.5 };
-  const mouseCurrent = { x: 0.5, y: 0.5 };
-  let mouseActiveTarget = 0;
-  let mouseActiveCurrent = 0;
+    if (cursorGlass) {
+      cursorGlass.style.setProperty('--fx', `${(nx * 100).toFixed(2)}%`);
+      cursorGlass.style.setProperty('--fy', `${(ny * 100).toFixed(2)}%`);
+    }
 
-  stage.addEventListener('pointermove', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    mouseTarget.x = (e.clientX - rect.left) / rect.width;
-    mouseTarget.y = (e.clientY - rect.top) / rect.height;
-    mouseActiveTarget = 1;
+    if (plume) {
+      const dx = (nx - 0.5) * 24;
+      const dy = (ny - 0.5) * 18;
+      plume.style.setProperty('--px', `${dx.toFixed(1)}px`);
+      plume.style.setProperty('--py', `${dy.toFixed(1)}px`);
+    }
   });
 
-  stage.addEventListener('pointerleave', () => {
-    mouseActiveTarget = 0;
+  hero.addEventListener('pointerleave', () => {
+    if (plume) {
+      plume.style.setProperty('--px', '0px');
+      plume.style.setProperty('--py', '0px');
+    }
   });
-
-  let simTime = 0;
-  let lastNow = performance.now() * 0.001;
-  let visible = true;
-  let rafId = 0;
-
-  function drawFrame() {
-    const now = performance.now() * 0.001;
-    const dt = Math.min(Math.max(now - lastNow, 0), 0.033);
-    lastNow = now;
-    if (!paused) simTime += dt;
-
-    const lerp = 1.0 - Math.exp(-dt * 9.0);
-    mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * lerp;
-    mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * lerp;
-    mouseActiveCurrent += (mouseActiveTarget - mouseActiveCurrent) * lerp;
-
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uTime, simTime);
-    gl.uniform2f(uMouse, mouseCurrent.x, mouseCurrent.y);
-    gl.uniform1f(uMouseActive, mouseActiveCurrent);
-    gl.uniform1f(uStaticMode, paused ? 1.0 : 0.0);
-
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
-  }
-
-  function tick() {
-    if (!visible) {
-      rafId = 0;
-      return;
-    }
-    drawFrame();
-    if (!paused) {
-      rafId = requestAnimationFrame(tick);
-    } else {
-      rafId = 0;
-    }
-  }
-
-  function ensureRunning() {
-    if (!rafId && visible) {
-      lastNow = performance.now() * 0.001;
-      rafId = requestAnimationFrame(tick);
-    }
-  }
-
-  const visObserver = new IntersectionObserver(
-    (entries) => {
-      visible = entries[0]?.isIntersecting ?? true;
-      if (visible) ensureRunning();
-    },
-    { threshold: 0.01 }
-  );
-  visObserver.observe(stage);
-
-  toggleBtn?.addEventListener('click', () => {
-    paused = !paused;
-    toggleBtn.setAttribute('aria-pressed', String(paused));
-    if (toggleLabel) toggleLabel.textContent = paused ? 'Play Glass' : 'Pause Glass';
-    if (!paused) ensureRunning();
-    else drawFrame();
-  });
-
-  ensureRunning();
 })();
 
 /* ==========================================================================
