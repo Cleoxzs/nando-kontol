@@ -1,14 +1,14 @@
 /* ==========================================================================
-   1. REAL-TIME WEBGL LIQUID GLASS REFRACTION HERO (100% file:// SAFE)
-   Sole ambient animation on page — pausable via button & static under reduced-motion
+   1. SILKY 60FPS WEBGL LIQUID GLASS REFRACTION ON FOLDER "Portfolio" TITLE
+   Single-pass analytical metaballs + isotropic smooth normal + edge fade
    ========================================================================== */
-(function initLiquidGlassHero() {
-  const hero = document.getElementById('hero');
+(function initFolderLiquidGlass() {
+  const stage = document.getElementById('liquidStage');
   const canvas = document.getElementById('liquidGlassCanvas');
   const fallback = document.getElementById('heroFallback');
   const toggleBtn = document.getElementById('toggleGlassBtn');
   const toggleLabel = document.getElementById('toggleGlassLabel');
-  if (!hero || !canvas) return;
+  if (!stage || !canvas) return;
 
   const gl = canvas.getContext('webgl', {
     antialias: true,
@@ -32,7 +32,6 @@
     }
   `;
 
-  // Pure mouse-tracking crystal-clear Liquid Glass Refraction Shader (zero orange dots, locked 60fps)
   const FRAGMENT_SHADER = `
     precision mediump float;
 
@@ -42,13 +41,11 @@
     uniform float u_time;
     uniform vec2 u_mouse;
     uniform float u_mouseActive;
-    uniform vec2 u_clickPos;
-    uniform float u_clickAge;
     uniform float u_staticMode;
 
     void addBlob(vec2 p, vec2 center, float r2, inout float field, inout vec2 grad) {
       vec2 diff = p - center;
-      float d2 = dot(diff, diff) + 0.006;
+      float d2 = dot(diff, diff) + 0.008;
       float inv = r2 / d2;
       field += inv;
       grad += diff * (-2.0 * inv / d2);
@@ -58,7 +55,7 @@
       vec2 uv = v_uv;
       vec4 orig = texture2D(u_texture, uv);
 
-      if (u_staticMode > 0.5 || (u_mouseActive < 0.005 && (u_clickAge <= 0.0 || u_clickAge >= 1.2))) {
+      if (u_staticMode > 0.5) {
         gl_FragColor = orig;
         return;
       }
@@ -70,48 +67,44 @@
       float field = 0.0;
       vec2 grad = vec2(0.0);
 
-      // Purely mouse-driven liquid glass lens (no autonomous floating blobs)
-      if (u_mouseActive > 0.005) {
+      // Gentle liquid glass wave sweeping smoothly across "Portfolio"
+      float cycle = mod(t * 0.45, 6.28318);
+      float sweepX = sin(cycle) * (0.48 * aspect);
+      float sweepY = cos(cycle * 2.0) * 0.08;
+
+      addBlob(ap, vec2(sweepX, sweepY), 0.032, field, grad);
+      addBlob(ap, vec2(sweepX + 0.22 * cos(t * 1.1), sweepY + 0.12 * sin(t * 1.3)), 0.020, field, grad);
+      addBlob(ap, vec2(sweepX - 0.18 * sin(t * 0.9), sweepY - 0.10 * cos(t * 1.2)), 0.016, field, grad);
+
+      // Cursor-following liquid glass lens
+      if (u_mouseActive > 0.01) {
         vec2 mp = vec2((u_mouse.x - 0.5) * aspect, u_mouse.y - 0.5);
-        float mScale = u_mouseActive;
-        addBlob(ap, mp, 0.022 * mScale, field, grad);
-        addBlob(ap, mp + vec2(0.05 * cos(t * 1.8), 0.04 * sin(t * 1.5)), 0.009 * mScale, field, grad);
+        addBlob(ap, mp, 0.030 * u_mouseActive, field, grad);
       }
 
-      // Subtle clean water-glass ripple on click
-      if (u_clickAge > 0.0 && u_clickAge < 1.2) {
-        vec2 cp = vec2((u_clickPos.x - 0.5) * aspect, u_clickPos.y - 0.5);
-        float fade = 1.0 - u_clickAge / 1.2;
-        float dist = length(ap - cp);
-        float ring = exp(-pow((dist - u_clickAge * 0.45) * 14.0, 2.0)) * fade;
-        field += ring * 0.65;
-        grad += normalize(ap - cp + 0.0001) * ring * 4.5;
-      }
-
-      // Smooth edge fade near viewport borders
+      // Soft border fade so glass never hits a hard edge
       float edgeFade =
-        smoothstep(0.0, 0.08, uv.x) *
-        smoothstep(1.0, 0.92, uv.x) *
-        smoothstep(0.0, 0.08, uv.y) *
-        smoothstep(1.0, 0.92, uv.y);
+        smoothstep(0.0, 0.10, uv.x) *
+        smoothstep(1.0, 0.90, uv.x) *
+        smoothstep(0.0, 0.14, uv.y) *
+        smoothstep(1.0, 0.86, uv.y);
 
-      float h = smoothstep(0.60, 1.50, field) * edgeFade;
+      float h = smoothstep(0.65, 1.55, field) * edgeFade;
       if (h < 0.002) {
         gl_FragColor = orig;
         return;
       }
 
-      // Smooth isotropic glass normal (zero boxy frame artifact)
+      // Smooth isotropic normal (zero boxy clamp artifact)
       float gLen = length(grad);
-      vec2 smoothDir = grad / (gLen + 5.5);
-      vec3 normal = normalize(vec3(-smoothDir * 1.15, 0.65));
+      vec2 smoothDir = grad / (gLen + 5.0);
+      vec3 normal = normalize(vec3(-smoothDir * 1.1, 0.68));
 
-      // Clean crystal-glass refraction + crisp RGB optical dispersion
-      float refractStrength = 0.064 * h;
+      float refractStrength = 0.062 * h;
       vec2 baseOffset = normal.xy * refractStrength;
-      vec2 uvR = clamp(uv + baseOffset * 1.16, 0.002, 0.998);
+      vec2 uvR = clamp(uv + baseOffset * 1.18, 0.002, 0.998);
       vec2 uvG = clamp(uv + baseOffset, 0.002, 0.998);
-      vec2 uvB = clamp(uv + baseOffset * 0.84, 0.002, 0.998);
+      vec2 uvB = clamp(uv + baseOffset * 0.82, 0.002, 0.998);
 
       vec4 sR = texture2D(u_texture, uvR);
       vec4 sG = texture2D(u_texture, uvG);
@@ -120,19 +113,25 @@
       vec3 refracted = vec3(sR.r, sG.g, sB.b);
       float refractedAlpha = max(max(sR.a, sG.a), sB.a);
 
-      // Pure crystal-clear white/silver specular & Fresnel rim (zero orange dots)
-      float edgeMask = smoothstep(0.03, 0.35, h) * (1.0 - smoothstep(0.42, 0.92, h));
-      vec3 halfKey = normalize(vec3(-0.36, -0.52, 1.38));
-      float spec = pow(max(dot(normal, halfKey), 0.0), 40.0);
-      float fresnel = pow(1.0 - max(normal.z, 0.0), 2.6);
+      float edgeMask = smoothstep(0.04, 0.36, h) * (1.0 - smoothstep(0.42, 0.92, h));
+      vec3 prismTint = vec3(
+        abs(normal.x + normal.y) * 0.30,
+        abs(normal.y) * 0.18,
+        abs(normal.x - normal.y) * 0.28
+      );
 
-      vec3 glassBody = vec3(0.09, 0.095, 0.105) * 0.38;
+      vec3 half1 = normalize(vec3(-0.36, -0.52, 1.38));
+      float spec1 = pow(max(dot(normal, half1), 0.0), 34.0);
+      float fresnel = pow(1.0 - max(normal.z, 0.0), 2.4);
+
+      vec3 glassBody = vec3(0.11, 0.11, 0.12) * 0.45;
       vec3 glassCol = mix(glassBody, refracted * 1.12, refractedAlpha);
-      glassCol += vec3(0.96, 0.98, 1.0) * spec * 0.58 * h;
-      glassCol += vec3(0.88, 0.92, 0.98) * fresnel * 0.42 * edgeMask;
+      glassCol += prismTint * edgeMask * 0.72;
+      glassCol += vec3(1.0, 0.98, 0.96) * spec1 * 0.62 * h;
+      glassCol += vec3(0.95, 0.50, 0.28) * fresnel * 0.38 * edgeMask;
 
       float glassAlpha = clamp(
-        refractedAlpha + (0.08 * h) + (edgeMask * 0.24) + (spec * 0.48 * h),
+        refractedAlpha + (0.08 * h) + (edgeMask * 0.26) + (spec1 * 0.45 * h),
         0.0,
         1.0
       );
@@ -194,10 +193,10 @@
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-  function renderSourceScene() {
+  function renderTitleTexture() {
     if (!ctx) return;
-    const rect = hero.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = Math.max(1, Math.floor(rect.width * dpr));
     const h = Math.max(1, Math.floor(rect.height * dpr));
 
@@ -209,92 +208,32 @@
 
     ctx.clearRect(0, 0, w, h);
 
-    // Architectural hairline grid
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
-    ctx.lineWidth = Math.max(1, dpr * 0.75);
-    const cols = rect.width < 700 ? 3 : 5;
-    const rows = 4;
-    const padX = w * 0.06;
-    const padY = h * 0.14;
-    const gridW = w - padX * 2;
-    const gridH = h - padY * 2;
-
-    for (let i = 0; i <= cols; i++) {
-      const x = Math.round(padX + (gridW / cols) * i) + 0.5;
-      ctx.beginPath();
-      ctx.moveTo(x, padY);
-      ctx.lineTo(x, padY + gridH);
-      ctx.stroke();
-    }
-    for (let j = 0; j <= rows; j++) {
-      const y = Math.round(padY + (gridH / rows) * j) + 0.5;
-      ctx.beginPath();
-      ctx.moveTo(padX, y);
-      ctx.lineTo(padX + gridW, y);
-      ctx.stroke();
-    }
-
-    // Solid high-contrast Bricolage Grotesque display typography (H2 compliant)
-    const isMobile = rect.width < 640;
-    const isTablet = rect.width >= 640 && rect.width < 1024;
-    const fontSize = isMobile
-      ? Math.min(w * 0.165, 92 * dpr)
-      : isTablet
-      ? Math.min(w * 0.135, 145 * dpr)
-      : Math.min(w * 0.125, 200 * dpr);
-
+    // Bold tight-tracked "Portfolio" matching reference cover
+    const fontSize = Math.min(w * 0.215, h * 0.68);
     ctx.font = `700 ${fontSize}px "Bricolage Grotesque", sans-serif`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
+    ctx.fillStyle = '#ECECEF';
 
-    const word1 = ['N', 'A', 'N', 'D', 'O'];
-    const letterSpacing = fontSize * 0.025;
-    let totalW1 = 0;
-    const widths1 = word1.map((ch) => {
-      const m = ctx.measureText(ch).width;
-      totalW1 += m + letterSpacing;
-      return m;
-    });
-    totalW1 -= letterSpacing;
-
-    let cursorX = isMobile ? (w - totalW1) * 0.5 : padX + gridW * 0.03;
-    const line1Y = isMobile ? h * 0.34 : h * 0.42;
-
-    word1.forEach((ch, idx) => {
-      ctx.fillStyle = idx === 3 ? '#E85D2A' : '#F5F2EE';
-      ctx.shadowColor = idx === 3 ? 'rgba(232, 93, 42, 0.5)' : 'rgba(0, 0, 0, 0.5)';
-      ctx.shadowBlur = (idx === 3 ? 22 : 12) * dpr;
-      ctx.fillText(ch, cursorX, line1Y);
-      cursorX += widths1[idx] + letterSpacing;
-    });
-
-    const subFontSize = fontSize * 0.5;
-    ctx.font = `600 ${subFontSize}px "Bricolage Grotesque", sans-serif`;
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-    ctx.shadowBlur = 10 * dpr;
-    ctx.fillStyle = '#F5F2EE';
-    const line2Text = 'STUDIO';
-    const w2 = ctx.measureText(line2Text).width;
-    const line2X = isMobile ? (w - w2) * 0.5 : padX + gridW * 0.034;
-    ctx.fillText(line2Text, line2X, line1Y + fontSize * 0.72);
-    ctx.shadowBlur = 0;
+    const text = 'Portfolio';
+    const x = w * 0.04;
+    const y = h * 0.48;
+    ctx.fillText(text, x, y);
 
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sourceCanvas);
   }
 
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(renderSourceScene);
+    document.fonts.ready.then(renderTitleTexture);
   }
-  renderSourceScene();
-  window.addEventListener('resize', renderSourceScene);
+  renderTitleTexture();
+  window.addEventListener('resize', renderTitleTexture);
 
   const uRes = gl.getUniformLocation(program, 'u_resolution');
   const uTime = gl.getUniformLocation(program, 'u_time');
   const uMouse = gl.getUniformLocation(program, 'u_mouse');
   const uMouseActive = gl.getUniformLocation(program, 'u_mouseActive');
-  const uClickPos = gl.getUniformLocation(program, 'u_clickPos');
-  const uClickAge = gl.getUniformLocation(program, 'u_clickAge');
   const uStaticMode = gl.getUniformLocation(program, 'u_staticMode');
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -302,62 +241,40 @@
 
   if (toggleBtn && toggleLabel && paused) {
     toggleBtn.setAttribute('aria-pressed', 'true');
-    toggleLabel.textContent = 'Jalankan Liquid Glass';
+    toggleLabel.textContent = 'Play Glass';
   }
-
-  toggleBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
-    paused = !paused;
-    toggleBtn.setAttribute('aria-pressed', String(paused));
-    if (toggleLabel) {
-      toggleLabel.textContent = paused ? 'Jalankan Liquid Glass' : 'Jeda Liquid Glass';
-    }
-  });
 
   const mouseTarget = { x: 0.5, y: 0.5 };
   const mouseCurrent = { x: 0.5, y: 0.5 };
   let mouseActiveTarget = 0;
   let mouseActiveCurrent = 0;
-  const clickPos = { x: 0.5, y: 0.5 };
-  let clickTime = -10;
 
-  hero.addEventListener('pointermove', (e) => {
-    const rect = hero.getBoundingClientRect();
+  stage.addEventListener('pointermove', (e) => {
+    const rect = canvas.getBoundingClientRect();
     mouseTarget.x = (e.clientX - rect.left) / rect.width;
     mouseTarget.y = (e.clientY - rect.top) / rect.height;
     mouseActiveTarget = 1;
   });
 
-  hero.addEventListener('pointerleave', () => {
+  stage.addEventListener('pointerleave', () => {
     mouseActiveTarget = 0;
-  });
-
-  hero.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button, a')) return;
-    const rect = hero.getBoundingClientRect();
-    clickPos.x = (e.clientX - rect.left) / rect.width;
-    clickPos.y = (e.clientY - rect.top) / rect.height;
-    clickTime = performance.now() * 0.001;
   });
 
   let simTime = 0;
   let lastNow = performance.now() * 0.001;
-  let heroVisible = true;
+  let visible = true;
   let rafId = 0;
 
   function drawFrame() {
     const now = performance.now() * 0.001;
-    // Clamp delta time so frame spikes never cause visual jumps
     const dt = Math.min(Math.max(now - lastNow, 0), 0.033);
     lastNow = now;
-    if (!paused) {
-      simTime += dt;
-    }
+    if (!paused) simTime += dt;
 
-    const lerpFactor = 1.0 - Math.exp(-dt * 9.0);
-    mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * lerpFactor;
-    mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * lerpFactor;
-    mouseActiveCurrent += (mouseActiveTarget - mouseActiveCurrent) * lerpFactor;
+    const lerp = 1.0 - Math.exp(-dt * 9.0);
+    mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * lerp;
+    mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * lerp;
+    mouseActiveCurrent += (mouseActiveTarget - mouseActiveCurrent) * lerp;
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -365,15 +282,13 @@
     gl.uniform1f(uTime, simTime);
     gl.uniform2f(uMouse, mouseCurrent.x, mouseCurrent.y);
     gl.uniform1f(uMouseActive, mouseActiveCurrent);
-    gl.uniform2f(uClickPos, clickPos.x, clickPos.y);
-    gl.uniform1f(uClickAge, now - clickTime);
     gl.uniform1f(uStaticMode, paused ? 1.0 : 0.0);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
 
   function tick() {
-    if (!heroVisible) {
+    if (!visible) {
       rafId = 0;
       return;
     }
@@ -386,22 +301,25 @@
   }
 
   function ensureRunning() {
-    if (!rafId && heroVisible) {
+    if (!rafId && visible) {
+      lastNow = performance.now() * 0.001;
       rafId = requestAnimationFrame(tick);
     }
   }
 
-  // Pause WebGL loop automatically when Hero is scrolled off-screen
-  const heroVisObserver = new IntersectionObserver(
+  const visObserver = new IntersectionObserver(
     (entries) => {
-      heroVisible = entries[0]?.isIntersecting ?? true;
-      if (heroVisible) ensureRunning();
+      visible = entries[0]?.isIntersecting ?? true;
+      if (visible) ensureRunning();
     },
     { threshold: 0.01 }
   );
-  heroVisObserver.observe(hero);
+  visObserver.observe(stage);
 
   toggleBtn?.addEventListener('click', () => {
+    paused = !paused;
+    toggleBtn.setAttribute('aria-pressed', String(paused));
+    if (toggleLabel) toggleLabel.textContent = paused ? 'Play Glass' : 'Pause Glass';
     if (!paused) ensureRunning();
     else drawFrame();
   });
@@ -410,8 +328,28 @@
 })();
 
 /* ==========================================================================
-   2. MOBILE NAVIGATION DRAWER & GLASS CARD CURSOR SHEEN
+   2. ACTIVE NAV SCROLL SPY & MOBILE MENU
    ========================================================================== */
+const navLinks = document.querySelectorAll('.nav-link[data-section]');
+const sections = ['home', 'about', 'why', 'projects', 'contact']
+  .map((id) => document.getElementById(id))
+  .filter(Boolean);
+
+const spyObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach((link) => {
+          link.classList.toggle('active', link.dataset.section === id);
+        });
+      }
+    });
+  },
+  { rootMargin: '-40% 0px -50% 0px' }
+);
+sections.forEach((sec) => spyObserver.observe(sec));
+
 const mobileMenuBtn = document.getElementById('mobileMenuBtn');
 const mobileNavDrawer = document.getElementById('mobileNavDrawer');
 const menuIconOpen = document.getElementById('menuIconOpen');
@@ -421,14 +359,12 @@ function setMobileMenu(open) {
   if (!mobileMenuBtn || !mobileNavDrawer) return;
   mobileNavDrawer.hidden = !open;
   mobileMenuBtn.setAttribute('aria-expanded', String(open));
-  mobileMenuBtn.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
   if (menuIconOpen) menuIconOpen.hidden = open;
   if (menuIconClose) menuIconClose.hidden = !open;
 }
 
 mobileMenuBtn?.addEventListener('click', () => {
-  const isOpen = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
-  setMobileMenu(!isOpen);
+  setMobileMenu(mobileMenuBtn.getAttribute('aria-expanded') !== 'true');
 });
 
 mobileNavDrawer?.querySelectorAll('a').forEach((link) => {
@@ -442,22 +378,20 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+/* ==========================================================================
+   3. GLASS CARD SHEEN & SCROLL REVEAL
+   ========================================================================== */
 function attachGlassSheen(root = document) {
   root.querySelectorAll('.glass-card').forEach((card) => {
     card.addEventListener('mousemove', (e) => {
       const rect = card.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      card.style.setProperty('--mx', `${x}%`);
-      card.style.setProperty('--my', `${y}%`);
+      card.style.setProperty('--mx', `${((e.clientX - rect.left) / rect.width) * 100}%`);
+      card.style.setProperty('--my', `${((e.clientY - rect.top) / rect.height) * 100}%`);
     });
   });
 }
 attachGlassSheen();
 
-/* ==========================================================================
-   3. SCROLL REVEAL (220ms entrance per Motion table)
-   ========================================================================== */
 const revealObserver = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
@@ -469,11 +403,10 @@ const revealObserver = new IntersectionObserver(
   },
   { threshold: 0.12 }
 );
-
 document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
 
 /* ==========================================================================
-   4. SELECTED WORKS (Sample data clearly labeled; NO invented metrics)
+   4. FOLDER-TAB PROJECT ARCHIVE + MODAL (Sample data labeled)
    ========================================================================== */
 const SAMPLE_PROJECTS = [
   {
@@ -481,17 +414,15 @@ const SAMPLE_PROJECTS = [
     index: '01',
     title: 'Monolith Spatial UI',
     category: '3D & Glass',
-    year: 'Sampel',
+    year: 'Sample',
     image: 'images/work-monolith.jpg',
     alt: 'Tiga monolit kaca asap melayang dengan pita krom cair membiaskan cahaya ember oranye',
-    summary:
-      'Konsep antarmuka kaca asap dan arah visual arsitektural 3D untuk studio kreatif.',
-    details:
-      'Menyusun bahasa visual berbasis smoked glass, refleksi caustics ember, dan struktur grid modular untuk presentasi produk digital.',
+    summary: 'Konsep antarmuka kaca asap dan arah visual arsitektural 3D untuk studio kreatif.',
+    details: 'Menyusun bahasa visual berbasis smoked glass, refleksi caustics ember, dan struktur grid modular untuk presentasi produk digital.',
     tags: ['WebGL Shader', 'Glass UI', 'Art Direction'],
     specs: [
-      { label: 'Cakupan', value: 'Visual & Frontend' },
-      { label: 'Teknologi', value: 'HTML, CSS, WebGL' },
+      { label: 'Scope', value: 'Visual & Frontend' },
+      { label: 'Stack', value: 'HTML, CSS, WebGL' },
     ],
   },
   {
@@ -499,17 +430,15 @@ const SAMPLE_PROJECTS = [
     index: '02',
     title: 'Aether Orbital Concept',
     category: 'Web & Motion',
-    year: 'Sampel',
+    year: 'Sample',
     image: 'images/work-sphere.jpg',
     alt: 'Bola patung obsidian dikelilingi cincin kaca buram bercahaya amber oranye',
-    summary:
-      'Eksplorasi halaman peluncuran produk dengan ritme tata letak editorial dan kontras gelap.',
-    details:
-      'Menggabungkan struktur tipografi tegas dengan aset 3D obsidian dan aksen amber untuk menonjolkan produk tanpa distraksi visual.',
+    summary: 'Eksplorasi halaman peluncuran produk dengan ritme tata letak editorial gelap.',
+    details: 'Menggabungkan struktur tipografi tegas dengan aset 3D obsidian dan aksen amber untuk menonjolkan produk tanpa distraksi visual.',
     tags: ['Editorial Web', 'Motion', 'Interactive'],
     specs: [
-      { label: 'Cakupan', value: 'Landing Page System' },
-      { label: 'Teknologi', value: 'Vanilla JS & CSS' },
+      { label: 'Scope', value: 'Landing Page System' },
+      { label: 'Stack', value: 'Vanilla JS & CSS' },
     ],
   },
   {
@@ -517,17 +446,15 @@ const SAMPLE_PROJECTS = [
     index: '03',
     title: 'Prism Refractive Lab',
     category: '3D & Glass',
-    year: 'Sampel',
+    year: 'Sample',
     image: 'images/work-prism.jpg',
     alt: 'Lensa prisma kristal melayang membiaskan berkas cahaya oranye di lantai obsidian',
-    summary:
-      'Eksperimen tipografi refraktif dan dispersi kromatik real-time untuk galeri desain.',
-    details:
-      'Terinspirasi oleh optik lensa kristal cair, memadukan shader GLSL kustom dengan grid arsitektural gelap agar interaksi terasa langsung.',
+    summary: 'Eksperimen tipografi refraktif dan dispersi kromatik real-time untuk galeri desain.',
+    details: 'Terinspirasi oleh optik lensa kristal cair, memadukan shader GLSL kustom dengan grid arsitektural gelap agar interaksi terasa langsung.',
     tags: ['GLSL', 'Typography', 'Creative Dev'],
     specs: [
-      { label: 'Cakupan', value: 'Shader & Typography' },
-      { label: 'Teknologi', value: 'WebGL GLSL' },
+      { label: 'Scope', value: 'Shader & Typography' },
+      { label: 'Stack', value: 'WebGL GLSL' },
     ],
   },
   {
@@ -535,17 +462,15 @@ const SAMPLE_PROJECTS = [
     index: '04',
     title: 'Ember Atelier Identity',
     category: 'Brand System',
-    year: 'Sampel',
+    year: 'Sample',
     image: 'images/hero-butterfly.jpg',
     alt: 'Tangan obsidian hitam dengan kupu-kupu kaca amber menyala di latar belakang gelap',
-    summary:
-      'Sistem identitas visual editorial bernuansa obsidian dan tembaga menyala untuk studio independen.',
-    details:
-      'Menyatukan arah fotografi 3D, sistem grid modular, dan konsistensi tipografi untuk kebutuhan web serta deck presentasi.',
+    summary: 'Sistem identitas visual editorial bernuansa obsidian dan tembaga menyala untuk studio independen.',
+    details: 'Menyatukan arah fotografi 3D, sistem grid modular, dan konsistensi tipografi untuk kebutuhan web serta deck presentasi.',
     tags: ['Brand Identity', 'Editorial Grid', 'Design System'],
     specs: [
-      { label: 'Cakupan', value: 'Identitas & Web' },
-      { label: 'Teknologi', value: 'Design Tokens' },
+      { label: 'Scope', value: 'Identity & Web' },
+      { label: 'Stack', value: 'Design Tokens' },
     ],
   },
 ];
@@ -557,41 +482,38 @@ const closeModalBtn = document.getElementById('closeModalBtn');
 const modalCta = document.getElementById('modalCta');
 let lastFocusedElement = null;
 
-function renderWorks(filter = 'Semua') {
+function renderWorks(filter = 'All') {
   if (!worksGrid) return;
-  const list =
-    filter === 'Semua'
-      ? SAMPLE_PROJECTS
-      : SAMPLE_PROJECTS.filter((p) => p.category === filter);
+  const list = filter === 'All' ? SAMPLE_PROJECTS : SAMPLE_PROJECTS.filter((p) => p.category === filter);
 
   worksGrid.innerHTML = list
     .map(
       (p) => `
-      <article class="glass-card glass-surface work-card" data-id="${p.id}" data-sample="true" tabindex="0" role="button" aria-label="Buka detail ${p.title}">
-        <div class="card-sheen" aria-hidden="true"></div>
-        <div class="work-media">
-          <img src="${p.image}" alt="${p.alt}" loading="lazy" />
-          <div class="artwork-fade" aria-hidden="true"></div>
-          <div class="work-badges">
-            <span class="glass-surface work-cat-badge">[${p.index}] ${p.category}</span>
-            <span class="glass-surface work-arrow-badge" aria-hidden="true">
+      <div class="work-card-wrap">
+        <span class="work-folder-tab">[${p.index}] ${p.category}</span>
+        <article class="glass-card glass-surface work-card" data-id="${p.id}" data-sample="true" tabindex="0" role="button" aria-label="Open details for ${p.title}">
+          <div class="card-sheen" aria-hidden="true"></div>
+          <div class="work-media">
+            <img src="${p.image}" alt="${p.alt}" loading="lazy" />
+            <div class="artwork-fade" aria-hidden="true"></div>
+            <span class="work-arrow-badge" aria-hidden="true">
               <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M7 17L17 7M7 7h10v10" />
               </svg>
             </span>
           </div>
-        </div>
-        <div class="card-inner">
-          <div class="work-title-row">
-            <h3>${p.title}</h3>
-            <span class="tech-label muted">${p.year}</span>
+          <div class="card-inner">
+            <div class="work-title-row">
+              <h3>${p.title}</h3>
+              <span class="tech-label muted">${p.year}</span>
+            </div>
+            <p class="work-summary">${p.summary}</p>
+            <div class="tag-list">
+              ${p.tags.map((t) => `<span class="tag-chip">${t}</span>`).join('')}
+            </div>
           </div>
-          <p class="work-summary">${p.summary}</p>
-          <div class="tag-list">
-            ${p.tags.map((t) => `<span class="tag-chip">${t}</span>`).join('')}
-          </div>
-        </div>
-      </article>
+        </article>
+      </div>
     `
     )
     .join('');
@@ -631,9 +553,7 @@ function openModal(p) {
       </div>`
     )
     .join('');
-  document.getElementById('modalTags').innerHTML = p.tags
-    .map((t) => `<span class="tag-chip">${t}</span>`)
-    .join('');
+  document.getElementById('modalTags').innerHTML = p.tags.map((t) => `<span class="tag-chip">${t}</span>`).join('');
 
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
@@ -649,19 +569,17 @@ function closeModal() {
   }
 }
 
-if (filterPills) {
-  filterPills.addEventListener('click', (e) => {
-    const btn = e.target.closest('.filter-btn');
-    if (!btn) return;
-    filterPills.querySelectorAll('.filter-btn').forEach((b) => {
-      b.classList.remove('active');
-      b.setAttribute('aria-selected', 'false');
-    });
-    btn.classList.add('active');
-    btn.setAttribute('aria-selected', 'true');
-    renderWorks(btn.dataset.filter);
+filterPills?.addEventListener('click', (e) => {
+  const btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  filterPills.querySelectorAll('.filter-btn').forEach((b) => {
+    b.classList.remove('active');
+    b.setAttribute('aria-selected', 'false');
   });
-}
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected', 'true');
+  renderWorks(btn.dataset.filter);
+});
 
 closeModalBtn?.addEventListener('click', closeModal);
 modalCta?.addEventListener('click', closeModal);
@@ -675,7 +593,7 @@ window.addEventListener('keydown', (e) => {
 renderWorks();
 
 /* ==========================================================================
-   5. FORM VALIDATION STATES (Accessible inline feedback)
+   5. VALIDATED CONTACT BRIEF FORM
    ========================================================================== */
 const briefForm = document.getElementById('briefForm');
 const formSuccess = document.getElementById('formSuccess');
