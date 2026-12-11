@@ -1,12 +1,13 @@
 /* ==========================================================================
    1. REAL-TIME WEBGL LIQUID GLASS REFRACTION HERO (100% file:// SAFE)
-   Inspired by Speeld Studio liquid crystal dispersion sweep over typography
+   Sole ambient animation on page — pausable via button & static under reduced-motion
    ========================================================================== */
 (function initLiquidGlassHero() {
   const hero = document.getElementById('hero');
   const canvas = document.getElementById('liquidGlassCanvas');
   const fallback = document.getElementById('heroFallback');
-  const heroBgImg = document.getElementById('heroBgImg');
+  const toggleBtn = document.getElementById('toggleGlassBtn');
+  const toggleLabel = document.getElementById('toggleGlassLabel');
   if (!hero || !canvas) return;
 
   const gl = canvas.getContext('webgl', {
@@ -42,7 +43,7 @@
     uniform float u_mouseActive;
     uniform vec2 u_clickPos;
     uniform float u_clickAge;
-    uniform float u_reducedMotion;
+    uniform float u_staticMode;
 
     float smin(float a, float b, float k) {
       float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
@@ -79,7 +80,7 @@
       vec2 b2Pos = vec2(sweepX + 0.16 * cos(t * 1.1), sweepY + 0.11 * sin(t * 1.3));
       vec2 b3Pos = vec2(sweepX - 0.15 * sin(t * 0.9), sweepY - 0.09 * cos(t * 1.2));
 
-      float scale = u_reducedMotion > 0.5 ? 0.0 : 1.0;
+      float scale = u_staticMode > 0.5 ? 0.0 : 1.0;
 
       float d1 = length(ap - b1Pos) - (0.19 * scale);
       float d2 = length(ap - b2Pos) - (0.145 * scale);
@@ -88,14 +89,14 @@
       float dAuto = smin(smin(d1, d2, 0.14), d3, 0.13) - (wob1 + wob2) * scale;
 
       vec2 mp = vec2((u_mouse.x - 0.5) * aspect, u_mouse.y - 0.5);
-      float mRadius = mix(0.0, 0.175, u_mouseActive);
+      float mRadius = mix(0.0, 0.175, u_mouseActive * scale);
       float dMouse1 = length(ap - mp) - mRadius;
       float dMouse2 = length(ap - (mp + vec2(0.06 * sin(t * 2.2), 0.05 * cos(t * 1.9)))) - (mRadius * 0.65);
-      float dMouse = smin(dMouse1, dMouse2, 0.11) - wob2 * u_mouseActive;
+      float dMouse = smin(dMouse1, dMouse2, 0.11) - wob2 * u_mouseActive * scale;
 
       float d = u_mouseActive > 0.01 ? smin(dAuto, dMouse, 0.16) : dAuto;
 
-      if (u_clickAge > 0.0 && u_clickAge < 1.8) {
+      if (u_staticMode < 0.5 && u_clickAge > 0.0 && u_clickAge < 1.8) {
         vec2 cp = vec2((u_clickPos.x - 0.5) * aspect, u_clickPos.y - 0.5);
         float ringR = u_clickAge * 0.55;
         float ringD = abs(length(ap - cp) - ringR) - 0.028 * (1.0 - u_clickAge / 1.8);
@@ -144,7 +145,6 @@
       vec3 refracted = vec3(sR.r, sG.g, sB.b);
       float refractedAlpha = max(max(sR.a, sG.a), sB.a);
 
-      // Edge chromatic prism & Fresnel rim
       float edgeMask = smoothstep(0.02, 0.30, h) * (1.0 - smoothstep(0.32, 0.88, h));
       vec3 prismTint = vec3(
         smoothstep(0.1, 0.9, abs(normal.x + normal.y)) * 0.42,
@@ -162,7 +162,6 @@
       float spec2 = pow(max(dot(normal, half2), 0.0), 16.0);
       float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.6);
 
-      // Translucent smoked liquid crystal body + highlights
       vec3 glassBody = vec3(0.08, 0.055, 0.045) * 0.55;
       vec3 glassCol = mix(glassBody, refracted * 1.15, refractedAlpha);
       glassCol += prismTint * edgeMask * 0.95;
@@ -190,7 +189,6 @@
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      console.error(gl.getShaderInfoLog(shader));
       gl.deleteShader(shader);
       return null;
     }
@@ -227,7 +225,6 @@
   gl.enableVertexAttribArray(posLoc);
   gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
-  // Purely procedural 2D canvas (zero external image draws -> 100% untainted over file://)
   const sourceCanvas = document.createElement('canvas');
   const ctx = sourceCanvas.getContext('2d');
 
@@ -259,7 +256,7 @@
     const cols = rect.width < 700 ? 3 : 5;
     const rows = 4;
     const padX = w * 0.06;
-    const padY = h * 0.12;
+    const padY = h * 0.14;
     const gridW = w - padX * 2;
     const gridH = h - padY * 2;
 
@@ -278,13 +275,13 @@
       ctx.stroke();
     }
 
-    // Giant Editorial Typography: NANDO / STUDIO
+    // Solid high-contrast Bricolage Grotesque display typography (H2 compliant)
     const isMobile = rect.width < 640;
     const fontSize = isMobile
       ? Math.min(w * 0.18, 120 * dpr)
       : Math.min(w * 0.135, 225 * dpr);
 
-    ctx.font = `700 ${fontSize}px "Space Grotesk", sans-serif`;
+    ctx.font = `700 ${fontSize}px "Bricolage Grotesque", sans-serif`;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
 
@@ -299,26 +296,21 @@
     totalW1 -= letterSpacing;
 
     let cursorX = isMobile ? (w - totalW1) * 0.5 : padX + gridW * 0.04;
-    const line1Y = h * 0.44;
+    const line1Y = h * 0.45;
 
     word1.forEach((ch, idx) => {
       ctx.fillStyle = idx === 3 ? '#E85D2A' : '#F5F2EE';
-      if (idx === 3) {
-        ctx.shadowColor = 'rgba(232, 93, 42, 0.6)';
-        ctx.shadowBlur = 24 * dpr;
-      } else {
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-        ctx.shadowBlur = 14 * dpr;
-      }
+      ctx.shadowColor = idx === 3 ? 'rgba(232, 93, 42, 0.5)' : 'rgba(0, 0, 0, 0.5)';
+      ctx.shadowBlur = (idx === 3 ? 22 : 12) * dpr;
       ctx.fillText(ch, cursorX, line1Y);
       cursorX += widths1[idx] + letterSpacing;
     });
 
-    const subFontSize = fontSize * 0.54;
-    ctx.font = `600 ${subFontSize}px "Space Grotesk", sans-serif`;
+    const subFontSize = fontSize * 0.52;
+    ctx.font = `600 ${subFontSize}px "Bricolage Grotesque", sans-serif`;
     ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
     ctx.shadowBlur = 10 * dpr;
-    ctx.fillStyle = 'rgba(245, 242, 238, 0.9)';
+    ctx.fillStyle = '#F5F2EE';
     const line2Text = 'STUDIO';
     const w2 = ctx.measureText(line2Text).width;
     const line2X = isMobile ? (w - w2) * 0.5 : padX + gridW * 0.044;
@@ -341,9 +333,24 @@
   const uMouseActive = gl.getUniformLocation(program, 'u_mouseActive');
   const uClickPos = gl.getUniformLocation(program, 'u_clickPos');
   const uClickAge = gl.getUniformLocation(program, 'u_clickAge');
-  const uReducedMotion = gl.getUniformLocation(program, 'u_reducedMotion');
+  const uStaticMode = gl.getUniformLocation(program, 'u_staticMode');
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let paused = prefersReduced;
+
+  if (toggleBtn && toggleLabel && paused) {
+    toggleBtn.setAttribute('aria-pressed', 'true');
+    toggleLabel.textContent = 'Jalankan Liquid Glass';
+  }
+
+  toggleBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    paused = !paused;
+    toggleBtn.setAttribute('aria-pressed', String(paused));
+    if (toggleLabel) {
+      toggleLabel.textContent = paused ? 'Jalankan Liquid Glass' : 'Jeda Liquid Glass';
+    }
+  });
 
   const mouseTarget = { x: 0.5, y: 0.5 };
   const mouseCurrent = { x: 0.5, y: 0.5 };
@@ -357,23 +364,14 @@
     mouseTarget.x = (e.clientX - rect.left) / rect.width;
     mouseTarget.y = (e.clientY - rect.top) / rect.height;
     mouseActiveTarget = 1;
-
-    // Subtle parallax on background butterfly artwork
-    if (heroBgImg && !prefersReduced) {
-      const dx = (mouseTarget.x - 0.5) * -14;
-      const dy = (mouseTarget.y - 0.5) * -10;
-      heroBgImg.style.transform = `scale(1.04) translate(${dx}px, ${dy}px)`;
-    }
   });
 
   hero.addEventListener('pointerleave', () => {
     mouseActiveTarget = 0;
-    if (heroBgImg) {
-      heroBgImg.style.transform = 'scale(1.0) translate(0px, 0px)';
-    }
   });
 
   hero.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button, a')) return;
     const rect = hero.getBoundingClientRect();
     clickPos.x = (e.clientX - rect.left) / rect.width;
     clickPos.y = (e.clientY - rect.top) / rect.height;
@@ -385,9 +383,9 @@
     const now = performance.now() * 0.001;
     const elapsed = now - startTime;
 
-    mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.09;
-    mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.09;
-    mouseActiveCurrent += (mouseActiveTarget - mouseActiveCurrent) * 0.06;
+    mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.1;
+    mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.1;
+    mouseActiveCurrent += (mouseActiveTarget - mouseActiveCurrent) * 0.08;
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -397,7 +395,7 @@
     gl.uniform1f(uMouseActive, mouseActiveCurrent);
     gl.uniform2f(uClickPos, clickPos.x, clickPos.y);
     gl.uniform1f(uClickAge, now - clickTime);
-    gl.uniform1f(uReducedMotion, prefersReduced ? 1.0 : 0.0);
+    gl.uniform1f(uStaticMode, paused ? 1.0 : 0.0);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     requestAnimationFrame(tick);
@@ -406,18 +404,8 @@
 })();
 
 /* ==========================================================================
-   2. NAVBAR SCROLL STATE & GLASS CARD CURSOR SHEEN
+   2. GLASS CARD CURSOR SHEEN
    ========================================================================== */
-const siteHeader = document.getElementById('siteHeader');
-window.addEventListener(
-  'scroll',
-  () => {
-    if (!siteHeader) return;
-    siteHeader.classList.toggle('scrolled', window.scrollY > 40);
-  },
-  { passive: true }
-);
-
 function attachGlassSheen(root = document) {
   root.querySelectorAll('.glass-card').forEach((card) => {
     card.addEventListener('mousemove', (e) => {
@@ -432,7 +420,7 @@ function attachGlassSheen(root = document) {
 attachGlassSheen();
 
 /* ==========================================================================
-   3. SCROLL REVEAL ANIMATIONS
+   3. SCROLL REVEAL (220ms entrance per Motion table)
    ========================================================================== */
 const revealObserver = new IntersectionObserver(
   (entries) => {
@@ -443,81 +431,85 @@ const revealObserver = new IntersectionObserver(
       }
     });
   },
-  { threshold: 0.14 }
+  { threshold: 0.12 }
 );
 
 document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
 
 /* ==========================================================================
-   4. SELECTED WORKS FILTER + SMOKED-GLASS CASE STUDY MODAL
+   4. SELECTED WORKS (Sample data clearly labeled; NO invented metrics)
    ========================================================================== */
-const PROJECTS = [
+const SAMPLE_PROJECTS = [
   {
-    id: 'monolith-os',
+    id: 'monolith-spatial',
     index: '01',
-    title: 'Monolith Spatial Identity',
+    title: 'Monolith Spatial UI',
     category: '3D & Glass',
-    year: '2026',
+    year: 'Sampel',
     image: 'images/work-monolith.jpg',
+    alt: 'Tiga monolit kaca asap melayang dengan pita krom cair membiaskan cahaya ember oranye',
     summary:
-      'Sistem antarmuka kaca asap dan identitas arsitektural 3D untuk studio kreatif generasi baru.',
+      'Konsep antarmuka kaca asap dan arah visual arsitektural 3D untuk studio kreatif.',
     details:
-      'Merancang bahasa visual berbasis smoked glass, refleksi caustics ember, dan sistem komponen interaktif dengan transisi 60fps untuk presentasi produk kelas premium.',
+      'Menyusun bahasa visual berbasis smoked glass, refleksi caustics ember, dan struktur grid modular untuk presentasi produk digital.',
     tags: ['WebGL Shader', 'Glass UI', 'Art Direction'],
-    metrics: [
-      { label: 'Durasi Sesi', value: '+64%' },
-      { label: 'Frame Rate', value: '60 fps' },
+    specs: [
+      { label: 'Cakupan', value: 'Visual & Frontend' },
+      { label: 'Teknologi', value: 'HTML, CSS, WebGL' },
     ],
   },
   {
-    id: 'aether-orbit',
+    id: 'aether-orbital',
     index: '02',
-    title: 'Aether Orbital Experience',
+    title: 'Aether Orbital Concept',
     category: 'Web & Motion',
-    year: '2026',
+    year: 'Sampel',
     image: 'images/work-sphere.jpg',
+    alt: 'Bola patung obsidian dikelilingi cincin kaca buram bercahaya amber oranye',
     summary:
-      'Platform peluncuran produk interaktif dengan koreografi scroll, paralaks kaca, dan pencahayaan dinamis.',
+      'Eksplorasi halaman peluncuran produk dengan ritme tata letak editorial dan kontras gelap.',
     details:
-      'Menggabungkan narasi editorial minimalis dengan elemen 3D obsidian & amber untuk menciptakan halaman peluncuran berkonversi tinggi bagi brand teknologi.',
-    tags: ['HTML/CSS/JS', 'Motion', 'Interactive'],
-    metrics: [
-      { label: 'Konversi Lead', value: '3.4×' },
-      { label: 'Lighthouse', value: '98/100' },
+      'Menggabungkan struktur tipografi tegas dengan aset 3D obsidian dan aksen amber untuk menonjolkan produk tanpa distraksi visual.',
+    tags: ['Editorial Web', 'Motion', 'Interactive'],
+    specs: [
+      { label: 'Cakupan', value: 'Landing Page System' },
+      { label: 'Teknologi', value: 'Vanilla JS & CSS' },
     ],
   },
   {
-    id: 'prism-optics',
+    id: 'prism-refractive',
     index: '03',
-    title: 'Prism Refractive Showcase',
+    title: 'Prism Refractive Lab',
     category: '3D & Glass',
-    year: '2025',
+    year: 'Sampel',
     image: 'images/work-prism.jpg',
+    alt: 'Lensa prisma kristal melayang membiaskan berkas cahaya oranye di lantai obsidian',
     summary:
-      'Eksperimen tipografi refraktif dan dispersi kromatik real-time untuk galeri desain digital.',
+      'Eksperimen tipografi refraktif dan dispersi kromatik real-time untuk galeri desain.',
     details:
-      'Terinspirasi oleh optik lensa kristal cair, proyek ini memadukan shader GLSL kustom dengan grid arsitektural gelap agar setiap interaksi terasa hidup.',
+      'Terinspirasi oleh optik lensa kristal cair, memadukan shader GLSL kustom dengan grid arsitektural gelap agar interaksi terasa langsung.',
     tags: ['GLSL', 'Typography', 'Creative Dev'],
-    metrics: [
-      { label: 'Interaksi', value: 'Real-time' },
-      { label: 'Aset 3D', value: 'Custom' },
+    specs: [
+      { label: 'Cakupan', value: 'Shader & Typography' },
+      { label: 'Teknologi', value: 'WebGL GLSL' },
     ],
   },
   {
     id: 'ember-atelier',
     index: '04',
-    title: 'Ember Atelier Brand System',
+    title: 'Ember Atelier Identity',
     category: 'Brand System',
-    year: '2025',
+    year: 'Sampel',
     image: 'images/hero-butterfly.jpg',
+    alt: 'Tangan obsidian hitam dengan kupu-kupu kaca amber menyala di latar belakang gelap',
     summary:
-      'Identitas visual editorial bernuansa obsidian dan tembaga menyala untuk agensi kreatif independen.',
+      'Sistem identitas visual editorial bernuansa obsidian dan tembaga menyala untuk studio independen.',
     details:
-      'Membangun identitas menyeluruh mulai dari arah fotografi 3D, sistem grid modular, hingga deck presentasi klien yang langsung membangun kredibilitas.',
+      'Menyatukan arah fotografi 3D, sistem grid modular, dan konsistensi tipografi untuk kebutuhan web serta deck presentasi.',
     tags: ['Brand Identity', 'Editorial Grid', 'Design System'],
-    metrics: [
-      { label: 'Konsistensi', value: '100%' },
-      { label: 'Deliverables', value: '48+ Aset' },
+    specs: [
+      { label: 'Cakupan', value: 'Identitas & Web' },
+      { label: 'Teknologi', value: 'Design Tokens' },
     ],
   },
 ];
@@ -527,31 +519,36 @@ const filterPills = document.getElementById('filterPills');
 const modal = document.getElementById('projectModal');
 const closeModalBtn = document.getElementById('closeModalBtn');
 const modalCta = document.getElementById('modalCta');
+let lastFocusedElement = null;
 
 function renderWorks(filter = 'Semua') {
   if (!worksGrid) return;
   const list =
     filter === 'Semua'
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === filter);
+      ? SAMPLE_PROJECTS
+      : SAMPLE_PROJECTS.filter((p) => p.category === filter);
 
   worksGrid.innerHTML = list
     .map(
       (p) => `
-      <article class="glass-card glass-panel glass-panel-hover work-card" data-id="${p.id}">
-        <div class="card-sheen"></div>
+      <article class="glass-card glass-surface work-card" data-id="${p.id}" data-sample="true" tabindex="0" role="button" aria-label="Buka detail ${p.title}">
+        <div class="card-sheen" aria-hidden="true"></div>
         <div class="work-media">
-          <img src="${p.image}" alt="${p.title}" loading="lazy" />
-          <div class="artwork-fade"></div>
+          <img src="${p.image}" alt="${p.alt}" loading="lazy" />
+          <div class="artwork-fade" aria-hidden="true"></div>
           <div class="work-badges">
-            <span class="glass-panel work-cat-badge">[${p.index}] ${p.category}</span>
-            <span class="glass-panel work-arrow-badge">↗</span>
+            <span class="glass-surface work-cat-badge">[${p.index}] ${p.category}</span>
+            <span class="glass-surface work-arrow-badge" aria-hidden="true">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7 17L17 7M7 7h10v10" />
+              </svg>
+            </span>
           </div>
         </div>
         <div class="card-inner">
           <div class="work-title-row">
             <h3>${p.title}</h3>
-            <span class="mono-label muted">${p.year}</span>
+            <span class="tech-label muted">${p.year}</span>
           </div>
           <p class="work-summary">${p.summary}</p>
           <div class="tag-list">
@@ -566,26 +563,35 @@ function renderWorks(filter = 'Semua') {
   attachGlassSheen(worksGrid);
 
   worksGrid.querySelectorAll('.work-card').forEach((card) => {
-    card.addEventListener('click', () => {
-      const project = PROJECTS.find((p) => p.id === card.dataset.id);
+    const activate = () => {
+      const project = SAMPLE_PROJECTS.find((p) => p.id === card.dataset.id);
       if (project) openModal(project);
+    };
+    card.addEventListener('click', activate);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        activate();
+      }
     });
   });
 }
 
 function openModal(p) {
   if (!modal) return;
-  document.getElementById('modalImg').src = p.image;
-  document.getElementById('modalImg').alt = p.title;
+  lastFocusedElement = document.activeElement;
+  const img = document.getElementById('modalImg');
+  img.src = p.image;
+  img.alt = p.alt;
   document.getElementById('modalMeta').textContent = `[${p.index}] ${p.category} · ${p.year}`;
   document.getElementById('modalTitle').textContent = p.title;
   document.getElementById('modalDesc').textContent = p.details;
-  document.getElementById('modalMetrics').innerHTML = p.metrics
+  document.getElementById('modalSpecs').innerHTML = p.specs
     .map(
-      (m) => `
-      <div class="metric-box">
-        <div class="mono-label muted">${m.label}</div>
-        <div class="metric-val">${m.value}</div>
+      (s) => `
+      <div class="spec-box">
+        <div class="tech-label muted">${s.label}</div>
+        <div class="spec-val">${s.value}</div>
       </div>`
     )
     .join('');
@@ -595,20 +601,28 @@ function openModal(p) {
 
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
+  closeModalBtn?.focus();
 }
 
 function closeModal() {
   if (!modal) return;
   modal.hidden = true;
   document.body.style.overflow = '';
+  if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+    lastFocusedElement.focus();
+  }
 }
 
 if (filterPills) {
   filterPills.addEventListener('click', (e) => {
     const btn = e.target.closest('.filter-btn');
     if (!btn) return;
-    filterPills.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+    filterPills.querySelectorAll('.filter-btn').forEach((b) => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
     btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
     renderWorks(btn.dataset.filter);
   });
 }
@@ -625,28 +639,55 @@ window.addEventListener('keydown', (e) => {
 renderWorks();
 
 /* ==========================================================================
-   5. COPY EMAIL & INTERACTIVE BRIEF FORM
+   5. FORM VALIDATION STATES (Accessible inline feedback)
    ========================================================================== */
-const copyEmailBtn = document.getElementById('copyEmailBtn');
-const copyStatus = document.getElementById('copyStatus');
-copyEmailBtn?.addEventListener('click', () => {
-  navigator.clipboard?.writeText('hello@nandostudio.id');
-  if (copyStatus) {
-    copyStatus.textContent = 'TERSALIN ✓';
-    copyStatus.style.color = '#34d399';
-    setTimeout(() => {
-      copyStatus.textContent = 'SALIN';
-      copyStatus.style.color = '';
-    }, 2200);
-  }
-});
-
 const briefForm = document.getElementById('briefForm');
 const formSuccess = document.getElementById('formSuccess');
 const resetFormBtn = document.getElementById('resetFormBtn');
 
+function setFieldError(inputId, errorId, message) {
+  const input = document.getElementById(inputId);
+  const error = document.getElementById(errorId);
+  if (!input || !error) return;
+  if (message) {
+    input.setAttribute('aria-invalid', 'true');
+    error.textContent = message;
+  } else {
+    input.removeAttribute('aria-invalid');
+    error.textContent = '';
+  }
+}
+
 briefForm?.addEventListener('submit', (e) => {
   e.preventDefault();
+  const nameVal = document.getElementById('inputName')?.value.trim() || '';
+  const emailVal = document.getElementById('inputEmail')?.value.trim() || '';
+  const briefVal = document.getElementById('inputBrief')?.value.trim() || '';
+
+  let valid = true;
+  if (!nameVal) {
+    setFieldError('inputName', 'errorName', 'Nama wajib diisi.');
+    valid = false;
+  } else {
+    setFieldError('inputName', 'errorName', '');
+  }
+
+  if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+    setFieldError('inputEmail', 'errorEmail', 'Masukkan alamat email yang valid.');
+    valid = false;
+  } else {
+    setFieldError('inputEmail', 'errorEmail', '');
+  }
+
+  if (briefVal.length < 10) {
+    setFieldError('inputBrief', 'errorBrief', 'Tuliskan minimal 10 karakter tentang proyek Anda.');
+    valid = false;
+  } else {
+    setFieldError('inputBrief', 'errorBrief', '');
+  }
+
+  if (!valid) return;
+
   briefForm.hidden = true;
   if (formSuccess) formSuccess.hidden = false;
   briefForm.reset();

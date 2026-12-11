@@ -3,118 +3,119 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>NANDO — Creative Digital Portfolio & Visual Direction</title>
+    <title>NANDO — Creative Digital Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- 2 families max: Bricolage Grotesque (display) + Plus Jakarta Sans (body) -->
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <!-- Editorial film grain overlay -->
-    <div class="noise-overlay" aria-hidden="true"></div>
+    <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
 
-    <!-- Floating Smoked-Glass Navigation -->
+    <!-- Fixed Solid Architectural Navbar (N1 compliant: no floating glass pill) -->
     <header class="site-header" id="siteHeader">
-      <nav class="nav-pill" aria-label="Navigasi utama">
-        <a href="#hero" class="brand-logo">
+      <div class="header-inner">
+        <a href="#hero" class="brand-logo" aria-label="Nando Studio Beranda">
           <span class="accent">[</span>
           <span class="brand-word">NAN<span class="accent">D</span>O</span>
           <span class="accent">]</span>
         </a>
 
-        <div class="nav-links">
+        <nav class="nav-links" aria-label="Navigasi utama">
           <a href="#philosophy">Filosofi</a>
           <a href="#works">Karya</a>
           <a href="#process">Proses</a>
           <a href="#contact">Kontak</a>
-        </div>
+        </nav>
 
         <div class="nav-actions">
-          <span class="status-badge">
-            <span class="status-dot"></span>
-            AVAILABLE
+          <span class="status-tag">
+            <span class="status-dot" aria-hidden="true"></span>
+            TERSEDIA UNTUK PROYEK
           </span>
-          <a href="#contact" class="btn-primary-pill">
+          <a href="#contact" class="btn-primary">
             <span>Mulai Proyek</span>
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M7 17L17 7M7 7h10v10" />
             </svg>
           </a>
         </div>
-      </nav>
+      </div>
     </header>
 
-    <main>
-      <!-- SECTION 1: HERO WITH REAL-TIME WEBGL LIQUID GLASS REFRACTION -->
-      <section id="hero" class="hero-section">
-        <!-- Base Artwork Layer (Obsidian Hand & Molten Amber Butterfly) -->
+    <main id="main-content">
+      <!-- SECTION 1: FULL-BLEED HERO WITH REAL-TIME WEBGL LIQUID GLASS REFRACTION -->
+      <section id="hero" class="hero-section" aria-label="Nando Studio Hero">
+        <!-- Base Artwork Layer -->
         <div class="hero-bg-wrap" aria-hidden="true">
           <img
             src="images/hero-butterfly.jpg"
             alt=""
             class="hero-bg-img"
-            id="heroBgImg"
           />
           <div class="hero-vignette"></div>
           <div class="ember-glow-right hero-glow"></div>
         </div>
 
-        <!-- Real-time WebGL Liquid Glass Refraction Canvas (file:// safe) -->
+        <!-- Real-time WebGL Liquid Glass Refraction Canvas (sole ambient animation, file:// safe) -->
         <canvas
           id="liquidGlassCanvas"
           class="hero-canvas"
-          aria-label="NANDO STUDIO interactive liquid glass refraction hero"
+          role="img"
+          aria-label="Tipografi NANDO STUDIO dengan efek refraksi liquid glass interaktif"
         ></canvas>
 
-        <!-- Fallback text if WebGL is unavailable -->
+        <!-- Accessible heading & fallback if WebGL is unavailable -->
         <div class="hero-fallback" id="heroFallback" hidden>
           <h1>NAN<span class="accent">D</span>O<br /><span>STUDIO</span></h1>
         </div>
+        <h1 class="sr-only">NANDO STUDIO — Creative Digital Portfolio</h1>
 
-        <!-- Architectural floating bracketed tags -->
+        <!-- Architectural bracketed tags -->
         <div class="hero-tags" aria-hidden="true">
-          <span class="grid-tag" style="top: 18%; left: 9%;">[ui/ux]</span>
-          <span class="grid-tag" style="top: 18%; left: 53%;">[web &amp; motion]</span>
+          <span class="grid-tag" style="top: 20%; left: 9%;">[ui/ux]</span>
+          <span class="grid-tag" style="top: 20%; left: 53%;">[web &amp; motion]</span>
           <span class="grid-tag" style="top: 54%; left: 32%;">[3d &amp; glass]</span>
           <span class="grid-tag" style="top: 54%; right: 9%;">[branding]</span>
-          <span class="grid-tag" style="bottom: 17%; left: 44%;">[frontend]</span>
-          <span class="grid-tag" style="bottom: 17%; right: 9%;">[analytics]</span>
+          <span class="grid-tag" style="bottom: 18%; left: 44%;">[frontend]</span>
+          <span class="grid-tag" style="bottom: 18%; right: 9%;">[systems]</span>
         </div>
 
         <!-- Right bracketed descriptor -->
         <div class="hero-side-note">
-          <div class="vertical-ember-line"></div>
-          <div class="glass-panel side-note-box">
-            <p class="mono-label accent">[ digital craft ]</p>
+          <div class="vertical-ember-line" aria-hidden="true"></div>
+          <div class="glass-surface side-note-box">
+            <p class="tech-label accent">[ digital craft ]</p>
             <p class="side-note-text">
               Visual direction, motion<br />
               &amp; interactive web systems
             </p>
           </div>
-          <div class="vertical-ember-line"></div>
+          <div class="vertical-ember-line" aria-hidden="true"></div>
         </div>
 
         <!-- Bottom bar -->
-        <div class="container hero-bottom">
+        <div class="container-wide hero-bottom">
           <p class="hero-manifesto">
-            Menggabungkan strategi visual, efek liquid glass, dan interaksi motion presisi
-            — mengubah perhatian audiens menjadi pengalaman digital yang berkesan.
+            Menggabungkan arsitektur visual gelap, material kaca refraktif, dan antarmuka web presisi untuk membangun identitas digital yang mudah diingat.
           </p>
 
           <div class="hero-cta-group">
-            <div class="glass-panel hint-pill">
-              <svg class="icon-sm accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 3l1.9 5.8L20 10.7l-5 3.6 1.9 5.7L12 16.4 7.1 20 9 14.3l-5-3.6 6.1-1.9L12 3z" />
+            <button type="button" id="toggleGlassBtn" class="glass-surface btn-secondary" aria-pressed="false">
+              <svg class="icon-sm accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16" />
+                <rect x="14" y="4" width="4" height="16" />
               </svg>
-              <span>GESER KURSOR / KLIK UNTUK EFEK LIQUID GLASS</span>
-            </div>
+              <span id="toggleGlassLabel">Jeda Liquid Glass</span>
+            </button>
 
-            <a href="#works" class="glass-panel glass-panel-hover btn-glass-pill">
+            <a href="#works" class="btn-ember">
               <span>Lihat Karya</span>
-              <svg class="icon-sm accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M7 7l10 10M17 7v10H7" />
               </svg>
             </a>
@@ -122,97 +123,95 @@
         </div>
       </section>
 
-      <!-- SECTION 2: PHILOSOPHY (SLIDE 2 INSPIRED) -->
-      <section id="philosophy" class="section-block">
+      <!-- SECTION 2: PHILOSOPHY (Asymmetric 5:7 split, max-w 1200px) -->
+      <section id="philosophy" class="section-block section-lg">
         <div class="ember-glow-right section-bg-layer" aria-hidden="true"></div>
         <div class="arch-grid section-bg-layer" aria-hidden="true"></div>
 
-        <div class="container relative-z">
+        <div class="container-lg relative-z">
           <div class="meta-bar">
             <span>[ pendekatan &amp; filosofi desain ]</span>
             <span class="meta-brand">[ NAN<span class="accent">D</span>O ]</span>
           </div>
 
           <div class="philosophy-grid">
-            <!-- Left: Sculptural Obsidian Hand & Amber Strawberry + Reticle -->
-            <div class="reveal">
-              <div class="artwork-frame">
-                <div class="artwork-media">
-                  <img
-                    src="images/philosophy-crystal.jpg"
-                    alt="Tangan obsidian memegang kristal gelap dengan stroberi kaca amber menyala"
-                    class="zoom-hover-img"
-                  />
-                  <div class="artwork-fade"></div>
+            <!-- Left: Sculptural Obsidian Hand & Amber Strawberry -->
+            <figure class="artwork-frame reveal">
+              <div class="artwork-media">
+                <img
+                  src="images/philosophy-crystal.jpg"
+                  alt="Patung tangan obsidian hitam memegang kristal gelap dengan stroberi kaca amber menyala di latar gelap"
+                  class="artwork-img"
+                />
+                <div class="artwork-fade" aria-hidden="true"></div>
 
-                  <div class="targeting-reticle" aria-hidden="true">
-                    <span class="corner tl"></span>
-                    <span class="corner tr"></span>
-                    <span class="corner bl"></span>
-                    <span class="corner br"></span>
-                    <span class="reticle-label">[ FOCUS_LOCK ]</span>
-                  </div>
-                </div>
-                <div class="glass-panel artwork-caption">
-                  <span class="mono-label muted">VISUAL PRECISION</span>
-                  <span>Dark Obsidian × Liquid Amber</span>
+                <div class="targeting-reticle" aria-hidden="true">
+                  <span class="corner tl"></span>
+                  <span class="corner tr"></span>
+                  <span class="corner bl"></span>
+                  <span class="corner br"></span>
+                  <span class="reticle-label">[ FOCUS_LOCK ]</span>
                 </div>
               </div>
-            </div>
+              <figcaption class="glass-surface artwork-caption">
+                <span class="tech-label muted">VISUAL PRECISION</span>
+                <span>Dark Obsidian &times; Liquid Amber</span>
+              </figcaption>
+            </figure>
 
             <!-- Right: Heading + 2x2 Smoked Glass Pillars -->
             <div>
               <div class="section-heading reveal">
-                <p class="mono-label muted">Kenapa banyak produk digital sulit menonjol?</p>
+                <p class="tech-label muted">Masalah yang sering terjadi pada website standar</p>
                 <h2>
                   Anda dilihat, tapi <span class="accent">belum dipilih?</span>
                 </h2>
                 <p class="section-sub">
-                  4 celah utama yang paling sering membuat website dan portofolio kehilangan daya tarik — dan cara saya menyelesaikannya.
+                  Empat celah desain yang membuat tampilan digital kehilangan karakter — dan pendekatan yang saya terapkan untuk memperbaikinya.
                 </p>
               </div>
 
               <div class="pillars-grid">
-                <article class="glass-card glass-panel glass-panel-hover reveal">
-                  <div class="card-sheen"></div>
+                <article class="glass-card glass-surface reveal">
+                  <div class="card-sheen" aria-hidden="true"></div>
                   <div class="card-inner">
-                    <span class="mono-label accent">01 / STRATEGI</span>
+                    <span class="tech-label accent">01 / STRATEGI</span>
                     <h3>Tanpa arah visual — hanya langkah acak</h3>
                     <p>
-                      Desain tanpa sistem membuat brand mudah dilupakan. Saya membangun arsitektur visual yang terstruktur dari grid, tipografi, hingga alur cerita.
+                      Desain tanpa struktur membuat brand sulit dikenali. Setiap halaman dibangun dari grid arsitektural, hierarki tipografi, dan alur baca yang jelas.
                     </p>
                   </div>
                 </article>
 
-                <article class="glass-card glass-panel glass-panel-hover reveal">
-                  <div class="card-sheen"></div>
+                <article class="glass-card glass-surface reveal">
+                  <div class="card-sheen" aria-hidden="true"></div>
                   <div class="card-inner">
-                    <span class="mono-label accent">02 / INTERAKSI</span>
-                    <h3>Statis membuat audiens cepat pergi</h3>
+                    <span class="tech-label accent">02 / INTERAKSI</span>
+                    <h3>Antarmuka kaku tanpa umpan balik</h3>
                     <p>
-                      Animasi halus, efek liquid glass, dan mikro-interaksi responsif menciptakan pengalaman taktil yang menahan perhatian pengunjung lebih lama.
+                      Transisi cepat yang terukur, refraksi kaca cair di hero, dan umpan balik kursor membuat pengalaman eksplorasi terasa responsif dan tajam.
                     </p>
                   </div>
                 </article>
 
-                <article class="glass-card glass-panel glass-panel-hover reveal">
-                  <div class="card-sheen"></div>
+                <article class="glass-card glass-surface reveal">
+                  <div class="card-sheen" aria-hidden="true"></div>
                   <div class="card-inner">
-                    <span class="mono-label accent">03 / IDENTITAS</span>
+                    <span class="tech-label accent">03 / IDENTITAS</span>
                     <h3>Komunikasi tanpa keunikan</h3>
                     <p>
-                      Brand Anda tidak boleh terlihat sama dengan kompetitor. Kombinasi material gelap, aksen ember, dan elemen kaca memberi karakter kelas atas.
+                      Alih-alih memakai template generik, perpaduan permukaan obsidian, aksen ember, dan material smoked glass menciptakan identitas visual yang khas.
                     </p>
                   </div>
                 </article>
 
-                <article class="glass-card glass-panel glass-panel-hover reveal">
-                  <div class="card-sheen"></div>
+                <article class="glass-card glass-surface reveal">
+                  <div class="card-sheen" aria-hidden="true"></div>
                   <div class="card-inner">
-                    <span class="mono-label accent">04 / KONVERSI</span>
-                    <h3>Estetika yang bekerja untuk hasil</h3>
+                    <span class="tech-label accent">04 / KEJELASAN</span>
+                    <h3>Estetika yang tetap mudah dibaca</h3>
                     <p>
-                      Setiap komponen dirancang cepat, responsif, dan terukur — memastikan tampilan premium tetap berdampak langsung pada kualitas klien dan leads.
+                      Kontras teks dijaga ketat sesuai standar aksesibilitas agar tampilan gelap tetap nyaman dibaca di layar desktop maupun ponsel.
                     </p>
                   </div>
                 </article>
@@ -222,46 +221,49 @@
         </div>
       </section>
 
-      <!-- SECTION 3: SELECTED WORKS -->
-      <section id="works" class="section-block">
+      <!-- SECTION 3: SELECTED WORKS (Focused container max-w 1120px) -->
+      <section id="works" class="section-block section-md">
         <div class="ember-glow-right section-bg-layer opacity-70" aria-hidden="true"></div>
         <div class="arch-grid section-bg-layer opacity-55" aria-hidden="true"></div>
 
-        <div class="container relative-z">
+        <div class="container-md relative-z">
           <div class="meta-bar">
             <span>[ karya pilihan / selected works ]</span>
-            <span class="meta-brand">[ 2025 — 2026 ]</span>
+            <span class="meta-brand">[ KATALOG SAMPEL ]</span>
           </div>
 
           <div class="works-header reveal">
             <div>
               <h2>Karya dengan <span class="accent">karakter visual</span></h2>
               <p class="section-sub">
-                Klik setiap kartu untuk melihat detail konsep, teknologi glass shader, dan dampak proyek.
+                Klik atau tekan Enter pada setiap kartu untuk melihat konsep dan spesifikasi teknis.
+              </p>
+              <p class="sample-notice" data-sample="true">
+                Data sampel — ganti dengan studi kasus dan proyek asli Anda sebelum dipublikasikan.
               </p>
             </div>
 
-            <div class="filter-pills" id="filterPills" role="tablist" aria-label="Filter kategori proyek">
-              <button type="button" class="filter-btn active" data-filter="Semua">Semua</button>
-              <button type="button" class="filter-btn" data-filter="Web & Motion">Web &amp; Motion</button>
-              <button type="button" class="filter-btn" data-filter="3D & Glass">3D &amp; Glass</button>
-              <button type="button" class="filter-btn" data-filter="Brand System">Brand System</button>
+            <div class="filter-bar" id="filterPills" role="tablist" aria-label="Filter kategori proyek">
+              <button type="button" class="filter-btn active" data-filter="Semua" role="tab" aria-selected="true">Semua</button>
+              <button type="button" class="filter-btn" data-filter="Web & Motion" role="tab" aria-selected="false">Web &amp; Motion</button>
+              <button type="button" class="filter-btn" data-filter="3D & Glass" role="tab" aria-selected="false">3D &amp; Glass</button>
+              <button type="button" class="filter-btn" data-filter="Brand System" role="tab" aria-selected="false">Brand System</button>
             </div>
           </div>
 
-          <div class="works-grid" id="worksGrid">
-            <!-- Populated cleanly by script.js -->
+          <div class="works-grid" id="worksGrid" data-sample="true">
+            <!-- Populated by script.js -->
           </div>
         </div>
       </section>
 
-      <!-- SECTION 4: PROCESS 01-04 (SLIDE 3 INSPIRED) -->
-      <section id="process" class="section-block">
+      <!-- SECTION 4: PROCESS 01-04 (Wide architectural band max-w 1280px) -->
+      <section id="process" class="section-block section-lg">
         <div class="ember-glow-left section-bg-layer" aria-hidden="true"></div>
         <div class="ember-glow-emerald section-bg-layer" aria-hidden="true"></div>
         <div class="arch-grid section-bg-layer opacity-60" aria-hidden="true"></div>
 
-        <div class="container relative-z">
+        <div class="container-wide relative-z">
           <div class="meta-bar">
             <span>[ alur kerja &amp; metodologi ]</span>
             <span class="meta-brand">[ NAN<span class="accent">D</span>O ]</span>
@@ -274,144 +276,157 @@
                 eksekusi <span class="accent">tanpa kebetulan</span>
               </h2>
               <p class="section-sub">
-                Perhitungan presisi menggantikan tebak-tebakan. Setiap piksel, refraksi kaca, dan kurva animasi dibuat dengan tujuan yang jelas.
+                Setiap keputusan tata letak, refraksi kaca, dan kecepatan transisi dirancang berdasarkan fungsi, bukan sekadar hiasan.
               </p>
             </div>
 
-            <div class="reveal">
-              <div class="artwork-frame apple-frame">
-                <img
-                  src="images/process-apple.jpg"
-                  alt="Apel kaca amber tertembus panah metalik di atas pedestal hitam"
-                  class="float-slow apple-img"
-                />
-                <div class="artwork-fade"></div>
-              </div>
-            </div>
+            <figure class="artwork-frame reveal">
+              <img
+                src="images/process-apple.jpg"
+                alt="Apel kaca amber berfaset yang tertembus panah metalik di atas pedestal silinder hitam"
+                class="apple-img"
+              />
+              <div class="artwork-fade" aria-hidden="true"></div>
+            </figure>
           </div>
 
-          <div class="process-steps">
-            <article class="glass-card glass-panel glass-panel-hover reveal">
-              <div class="card-sheen"></div>
+          <ol class="process-steps">
+            <li class="glass-card glass-surface reveal">
+              <div class="card-sheen" aria-hidden="true"></div>
               <div class="card-inner">
                 <div class="step-head">
-                  <h3>Strategi alih-alih kebetulan</h3>
-                  <span class="step-num">01</span>
+                  <h3>Strategi sebelum visual</h3>
+                  <span class="step-num" aria-hidden="true">01</span>
                 </div>
                 <p>
-                  Memetakan tujuan bisnis, struktur konten, dan arah visual secara jelas sebelum satu baris kode pun ditulis.
+                  Memetakan tujuan proyek, struktur konten, dan prioritas pesan sebelum masuk ke tahap desain maupun kode.
                 </p>
               </div>
-            </article>
+            </li>
 
-            <article class="glass-card glass-panel glass-panel-hover reveal">
-              <div class="card-sheen"></div>
+            <li class="glass-card glass-surface reveal">
+              <div class="card-sheen" aria-hidden="true"></div>
               <div class="card-inner">
                 <div class="step-head">
                   <h3>Sistem kaca &amp; arah visual</h3>
-                  <span class="step-num">02</span>
+                  <span class="step-num" aria-hidden="true">02</span>
                 </div>
                 <p>
-                  Menyusun bahasa visual gelap, pencahayaan ember, material smoked glass, dan aset 3D yang konsisten di setiap layar.
+                  Menetapkan palet obsidian, aksen tembaga menyala, material smoked glass, dan aset 3D yang seragam di seluruh halaman.
                 </p>
               </div>
-            </article>
+            </li>
 
-            <article class="glass-card glass-panel glass-panel-hover reveal">
-              <div class="card-sheen"></div>
+            <li class="glass-card glass-surface reveal">
+              <div class="card-sheen" aria-hidden="true"></div>
               <div class="card-inner">
                 <div class="step-head">
-                  <h3>Motion &amp; WebGL interaktif</h3>
-                  <span class="step-num">03</span>
+                  <h3>Interaksi &amp; WebGL presisi</h3>
+                  <span class="step-num" aria-hidden="true">03</span>
                 </div>
                 <p>
-                  Menghidupkan antarmuka dengan shader liquid glass, transisi fisika halus, dan respons kursor 60fps tanpa lag.
+                  Menerapkan shader liquid glass yang ringan, dukungan aksesibilitas keyboard, serta mode statis untuk prefers-reduced-motion.
                 </p>
               </div>
-            </article>
+            </li>
 
-            <article class="glass-card glass-panel glass-panel-hover reveal">
-              <div class="card-sheen"></div>
+            <li class="glass-card glass-surface reveal">
+              <div class="card-sheen" aria-hidden="true"></div>
               <div class="card-inner">
                 <div class="step-head">
-                  <h3>Rilis siap skala &amp; cepat</h3>
-                  <span class="step-num">04</span>
+                  <h3>Rilis ringan &amp; responsif</h3>
+                  <span class="step-num" aria-hidden="true">04</span>
                 </div>
                 <p>
-                  Optimasi performa, aksesibilitas, dan responsivitas penuh agar karya Anda tampil tajam di desktop maupun mobile.
+                  Dikemas sebagai web statis murni tanpa ketergantungan build berat, siap dibuka langsung maupun di-deploy ke GitHub Pages.
                 </p>
               </div>
-            </article>
-          </div>
+            </li>
+          </ol>
         </div>
       </section>
     </main>
 
-    <!-- SECTION 5: CONTACT & FOOTER -->
-    <footer id="contact" class="section-block footer-block">
+    <!-- SECTION 5: CONTACT & FOOTER (Focused editorial container max-w 980px) -->
+    <footer id="contact" class="section-block section-sm">
       <div class="ember-glow-right section-bg-layer opacity-85" aria-hidden="true"></div>
       <div class="arch-grid section-bg-layer opacity-55" aria-hidden="true"></div>
 
-      <div class="container relative-z">
+      <div class="container-sm relative-z">
         <div class="meta-bar">
           <span>[ kolaborasi &amp; kontak ]</span>
-          <span class="accent">[ OPEN FOR Q2–Q4 ]</span>
+          <span class="accent">[ TERBUKA UNTUK DISKUSI ]</span>
         </div>
 
         <div class="contact-grid">
           <div class="reveal">
             <h2>
-              Siap bangun pengalaman <span class="accent">yang tak terlupakan?</span>
+              Siap bangun pengalaman <span class="accent">yang berkarakter?</span>
             </h2>
             <p class="section-sub">
-              Ceritakan ide website, branding, atau interaksi WebGL Anda. Saya akan membalas dalam 24 jam dengan estimasi &amp; arah konsep.
+              Kirimkan ringkasan kebutuhan website, arah visual, atau eksperimen interaksi Anda melalui formulir di samping.
             </p>
 
-            <div class="email-copy-wrap">
-              <button type="button" id="copyEmailBtn" class="glass-panel glass-panel-hover email-copy-btn">
-                <svg class="icon-sm accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="2" y="4" width="20" height="16" rx="2" />
-                  <path d="M22 7l-10 7L2 7" />
-                </svg>
-                <span class="mono-label">hello@nandostudio.id</span>
-                <span id="copyStatus" class="copy-status">SALIN</span>
-              </button>
-            </div>
-
             <div class="social-links">
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" class="glass-panel glass-panel-hover social-pill">Instagram ↗</a>
-              <a href="https://t.me" target="_blank" rel="noreferrer" class="glass-panel glass-panel-hover social-pill">Telegram ↗</a>
-              <a href="https://github.com" target="_blank" rel="noreferrer" class="glass-panel glass-panel-hover social-pill">GitHub ↗</a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="glass-panel glass-panel-hover social-pill">LinkedIn ↗</a>
+              <a href="https://github.com/Cleoxzs" target="_blank" rel="noreferrer" class="surface-solid btn-outline">
+                <span>GitHub</span>
+                <svg class="icon-sm accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M7 17L17 7M7 7h10v10" />
+                </svg>
+              </a>
+              <a href="https://instagram.com" target="_blank" rel="noreferrer" class="surface-solid btn-outline">
+                <span>Instagram</span>
+                <svg class="icon-sm accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M7 17L17 7M7 7h10v10" />
+                </svg>
+              </a>
+              <a href="https://t.me" target="_blank" rel="noreferrer" class="surface-solid btn-outline">
+                <span>Telegram</span>
+                <svg class="icon-sm accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M7 17L17 7M7 7h10v10" />
+                </svg>
+              </a>
             </div>
           </div>
 
           <div class="reveal">
-            <div class="glass-card glass-panel form-card">
-              <div class="card-sheen"></div>
+            <div class="glass-card glass-surface form-card">
+              <div class="card-sheen" aria-hidden="true"></div>
               <div class="card-inner">
-                <form id="briefForm" class="brief-form">
+                <form id="briefForm" class="brief-form" novalidate>
                   <div class="form-row">
                     <div class="field">
-                      <label for="inputName" class="mono-label muted">[ Nama ]</label>
-                      <input id="inputName" type="text" required placeholder="Nama Anda / Brand" />
+                      <label for="inputName" class="tech-label muted">[ Nama ]</label>
+                      <input id="inputName" name="name" type="text" required autocomplete="name" placeholder="Nama Anda atau brand" />
+                      <span class="field-error" id="errorName" role="alert"></span>
                     </div>
                     <div class="field">
-                      <label for="inputEmail" class="mono-label muted">[ Email ]</label>
-                      <input id="inputEmail" type="email" required placeholder="anda@email.com" />
+                      <label for="inputEmail" class="tech-label muted">[ Email ]</label>
+                      <input id="inputEmail" name="email" type="email" required autocomplete="email" placeholder="nama@domain.com" />
+                      <span class="field-error" id="errorEmail" role="alert"></span>
                     </div>
                   </div>
                   <div class="field">
-                    <label for="inputBrief" class="mono-label muted">[ Detail Proyek ]</label>
-                    <textarea id="inputBrief" rows="4" placeholder="Ceritakan singkat kebutuhan website, motion, atau visual Anda..."></textarea>
+                    <label for="inputBrief" class="tech-label muted">[ Detail Proyek ]</label>
+                    <textarea id="inputBrief" name="brief" rows="4" required placeholder="Jelaskan kebutuhan website, target waktu, dan referensi visual Anda..."></textarea>
+                    <span class="field-error" id="errorBrief" role="alert"></span>
                   </div>
-                  <button type="submit" class="btn-submit">Kirim Brief Proyek ↗</button>
+                  <button type="submit" class="btn-ember btn-submit">
+                    <span>Kirim Brief Proyek</span>
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+                    </svg>
+                  </button>
                 </form>
 
-                <div id="formSuccess" class="form-success" hidden>
-                  <div class="success-icon">✓</div>
-                  <h3>Brief Terkirim!</h3>
-                  <p>Terima kasih sudah menghubungi Nando Studio. Pesan Anda sudah tercatat dan akan segera dibalas.</p>
+                <div id="formSuccess" class="form-success" hidden role="status" aria-live="polite">
+                  <div class="success-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="22" height="22">
+                      <path d="M20 6L9 17l-5-5" />
+                    </svg>
+                  </div>
+                  <h3>Brief Tercatat</h3>
+                  <p>Terima kasih sudah menghubungi Nando Studio. Pesan Anda berhasil divalidasi di sisi klien.</p>
                   <button type="button" id="resetFormBtn" class="btn-link-accent">Kirim pesan lain</button>
                 </div>
               </div>
@@ -420,28 +435,37 @@
         </div>
 
         <div class="copyright-bar">
-          <span>© 2026 NANDO STUDIO — ALL RIGHTS RESERVED</span>
-          <span>OBSIDIAN × LIQUID GLASS PORTFOLIO</span>
+          <span>&copy; 2026 NANDO STUDIO</span>
+          <span>OBSIDIAN &times; LIQUID GLASS PORTFOLIO</span>
         </div>
       </div>
     </footer>
 
-    <!-- SMOKED-GLASS PROJECT DETAIL MODAL -->
+    <!-- PROJECT DETAIL MODAL -->
     <div id="projectModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="glass-panel modal-dialog">
-        <button type="button" id="closeModalBtn" class="glass-panel modal-close" aria-label="Tutup modal">✕</button>
+      <div class="glass-surface modal-dialog">
+        <button type="button" id="closeModalBtn" class="surface-solid modal-close" aria-label="Tutup detail proyek">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
         <div class="modal-media">
           <img id="modalImg" src="" alt="" />
-          <div class="artwork-fade"></div>
+          <div class="artwork-fade" aria-hidden="true"></div>
         </div>
         <div class="modal-body">
-          <p id="modalMeta" class="mono-label accent"></p>
+          <p id="modalMeta" class="tech-label accent"></p>
           <h3 id="modalTitle"></h3>
           <p id="modalDesc" class="modal-desc"></p>
-          <div id="modalMetrics" class="modal-metrics"></div>
+          <div id="modalSpecs" class="modal-specs"></div>
           <div class="modal-footer">
             <div id="modalTags" class="tag-list"></div>
-            <a href="#contact" id="modalCta" class="btn-ember-pill">Diskusikan Proyek Serupa ↗</a>
+            <a href="#contact" id="modalCta" class="btn-ember">
+              <span>Diskusikan Proyek Serupa</span>
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M7 17L17 7M7 7h10v10" />
+              </svg>
+            </a>
           </div>
         </div>
       </div>
