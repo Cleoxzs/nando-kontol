@@ -32,8 +32,9 @@
     }
   `;
 
+  // Fast single-pass analytical metaball Liquid Glass Refraction Shader (locked 60fps+)
   const FRAGMENT_SHADER = `
-    precision highp float;
+    precision mediump float;
 
     varying vec2 v_uv;
     uniform sampler2D u_texture;
@@ -45,98 +46,75 @@
     uniform float u_clickAge;
     uniform float u_staticMode;
 
-    float smin(float a, float b, float k) {
-      float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
-      return mix(b, a, h) - k * h * (1.0 - h);
-    }
-
-    float hash(vec2 p) {
-      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-    }
-
-    float noise(vec2 p) {
-      vec2 i = floor(p);
-      vec2 f = fract(p);
-      vec2 u = f * f * (3.0 - 2.0 * f);
-      return mix(
-        mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-        u.y
-      );
-    }
-
-    float liquidField(vec2 p, float t) {
-      float aspect = u_resolution.x / max(u_resolution.y, 1.0);
-      vec2 ap = vec2((p.x - 0.5) * aspect, p.y - 0.5);
-
-      float cycle = mod(t * 0.36, 6.28318);
-      float sweepX = sin(cycle) * (0.62 * aspect);
-      float sweepY = cos(cycle * 2.0) * 0.09 - 0.02;
-
-      float wob1 = noise(ap * 3.4 + vec2(t * 0.55, -t * 0.4)) * 0.055;
-      float wob2 = noise(ap * 6.0 - vec2(t * 0.7, t * 0.5)) * 0.025;
-
-      vec2 b1Pos = vec2(sweepX, sweepY);
-      vec2 b2Pos = vec2(sweepX + 0.16 * cos(t * 1.1), sweepY + 0.11 * sin(t * 1.3));
-      vec2 b3Pos = vec2(sweepX - 0.15 * sin(t * 0.9), sweepY - 0.09 * cos(t * 1.2));
-
-      float scale = u_staticMode > 0.5 ? 0.0 : 1.0;
-
-      float d1 = length(ap - b1Pos) - (0.19 * scale);
-      float d2 = length(ap - b2Pos) - (0.145 * scale);
-      float d3 = length(ap - b3Pos) - (0.125 * scale);
-
-      float dAuto = smin(smin(d1, d2, 0.14), d3, 0.13) - (wob1 + wob2) * scale;
-
-      vec2 mp = vec2((u_mouse.x - 0.5) * aspect, u_mouse.y - 0.5);
-      float mRadius = mix(0.0, 0.175, u_mouseActive * scale);
-      float dMouse1 = length(ap - mp) - mRadius;
-      float dMouse2 = length(ap - (mp + vec2(0.06 * sin(t * 2.2), 0.05 * cos(t * 1.9)))) - (mRadius * 0.65);
-      float dMouse = smin(dMouse1, dMouse2, 0.11) - wob2 * u_mouseActive * scale;
-
-      float d = u_mouseActive > 0.01 ? smin(dAuto, dMouse, 0.16) : dAuto;
-
-      if (u_staticMode < 0.5 && u_clickAge > 0.0 && u_clickAge < 1.8) {
-        vec2 cp = vec2((u_clickPos.x - 0.5) * aspect, u_clickPos.y - 0.5);
-        float ringR = u_clickAge * 0.55;
-        float ringD = abs(length(ap - cp) - ringR) - 0.028 * (1.0 - u_clickAge / 1.8);
-        d = smin(d, ringD, 0.06);
-      }
-
-      return d;
-    }
-
-    float glassHeight(vec2 uv, float t) {
-      float d = liquidField(uv, t);
-      float h = smoothstep(0.035, -0.16, d);
-      return pow(h, 0.72);
+    // Accumulate metaball potential + exact analytical gradient in ONE pass (no 5x finite diff)
+    void addBlob(vec2 p, vec2 center, float r2, inout float field, inout vec2 grad) {
+      vec2 diff = p - center;
+      float d2 = dot(diff, diff) + 0.0045;
+      float inv = r2 / d2;
+      field += inv;
+      grad += diff * (-2.0 * inv / d2);
     }
 
     void main() {
       vec2 uv = v_uv;
-      float t = u_time;
-
-      float h = glassHeight(uv, t);
       vec4 orig = texture2D(u_texture, uv);
 
-      if (h < 0.001) {
+      if (u_staticMode > 0.5) {
         gl_FragColor = orig;
         return;
       }
 
-      vec2 eps = vec2(2.2 / u_resolution.x, 2.2 / u_resolution.y);
-      float hx = glassHeight(uv + vec2(eps.x, 0.0), t) - glassHeight(uv - vec2(eps.x, 0.0), t);
-      float hy = glassHeight(uv + vec2(0.0, eps.y), t) - glassHeight(uv - vec2(0.0, eps.y), t);
+      float t = u_time;
+      float aspect = u_resolution.x / max(u_resolution.y, 1.0);
+      vec2 ap = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
 
-      vec3 normal = normalize(vec3(-hx * 5.8, -hy * 5.8, 0.42));
+      float field = 0.0;
+      vec2 grad = vec2(0.0);
 
-      float refractStrength = 0.088 * h;
-      float dispersion = 0.024 * h;
+      // Autonomous sweeping liquid crystal wave (Speeld Studio style)
+      float cycle = mod(t * 0.42, 6.28318);
+      float sweepX = sin(cycle) * (0.58 * aspect);
+      float sweepY = cos(cycle * 2.0) * 0.08 - 0.03;
 
+      addBlob(ap, vec2(sweepX, sweepY), 0.018, field, grad);
+      addBlob(ap, vec2(sweepX + 0.14 * cos(t * 1.15), sweepY + 0.09 * sin(t * 1.35)), 0.011, field, grad);
+      addBlob(ap, vec2(sweepX - 0.13 * sin(t * 0.95), sweepY - 0.08 * cos(t * 1.25)), 0.009, field, grad);
+
+      // Interactive cursor liquid glass drop
+      if (u_mouseActive > 0.01) {
+        vec2 mp = vec2((u_mouse.x - 0.5) * aspect, u_mouse.y - 0.5);
+        float mScale = u_mouseActive;
+        addBlob(ap, mp, 0.016 * mScale, field, grad);
+        addBlob(ap, mp + vec2(0.055 * sin(t * 2.1), 0.045 * cos(t * 1.8)), 0.0075 * mScale, field, grad);
+      }
+
+      // Click caustic pulse
+      if (u_clickAge > 0.0 && u_clickAge < 1.4) {
+        vec2 cp = vec2((u_clickPos.x - 0.5) * aspect, u_clickPos.y - 0.5);
+        float fade = 1.0 - u_clickAge / 1.4;
+        float dist = length(ap - cp);
+        float ring = exp(-pow((dist - u_clickAge * 0.48) * 14.0, 2.0)) * fade;
+        field += ring * 0.75;
+        grad += normalize(ap - cp + 0.0001) * ring * 6.0;
+      }
+
+      // Smooth threshold into glass dome height
+      float h = smoothstep(0.68, 1.45, field);
+      if (h < 0.002) {
+        gl_FragColor = orig;
+        return;
+      }
+
+      // Normalize analytical gradient into smooth 3D glass surface normal
+      vec2 nxy = clamp(-grad * 0.055, vec2(-1.2), vec2(1.2));
+      vec3 normal = normalize(vec3(nxy, 0.55));
+
+      // Snell-like refraction + crisp RGB chromatic dispersion
+      float refractStrength = 0.075 * h;
       vec2 baseOffset = normal.xy * refractStrength;
-      vec2 uvR = clamp(uv + baseOffset * (1.0 + dispersion * 16.0), 0.001, 0.999);
+      vec2 uvR = clamp(uv + baseOffset * 1.22, 0.001, 0.999);
       vec2 uvG = clamp(uv + baseOffset, 0.001, 0.999);
-      vec2 uvB = clamp(uv + baseOffset * (1.0 - dispersion * 18.0), 0.001, 0.999);
+      vec2 uvB = clamp(uv + baseOffset * 0.78, 0.001, 0.999);
 
       vec4 sR = texture2D(u_texture, uvR);
       vec4 sG = texture2D(u_texture, uvG);
@@ -145,41 +123,35 @@
       vec3 refracted = vec3(sR.r, sG.g, sB.b);
       float refractedAlpha = max(max(sR.a, sG.a), sB.a);
 
-      float edgeMask = smoothstep(0.02, 0.30, h) * (1.0 - smoothstep(0.32, 0.88, h));
+      // Edge prism & specular highlights
+      float edgeMask = smoothstep(0.02, 0.32, h) * (1.0 - smoothstep(0.35, 0.9, h));
       vec3 prismTint = vec3(
-        smoothstep(0.1, 0.9, abs(normal.x + normal.y)) * 0.42,
-        smoothstep(0.2, 0.9, abs(normal.y)) * 0.22,
-        smoothstep(0.1, 0.9, abs(normal.x - normal.y)) * 0.36
+        abs(normal.x + normal.y) * 0.36,
+        abs(normal.y) * 0.18,
+        abs(normal.x - normal.y) * 0.32
       );
 
-      vec3 viewDir = vec3(0.0, 0.0, 1.0);
-      vec3 lightDir1 = normalize(vec3(-0.45, -0.65, 0.85));
-      vec3 lightDir2 = normalize(vec3(0.85, 0.25, 0.55));
-      vec3 half1 = normalize(lightDir1 + viewDir);
-      vec3 half2 = normalize(lightDir2 + viewDir);
+      vec3 half1 = normalize(vec3(-0.36, -0.52, 1.38));
+      vec3 half2 = normalize(vec3(0.68, 0.20, 1.24));
+      float spec1 = pow(max(dot(normal, half1), 0.0), 36.0);
+      float spec2 = pow(max(dot(normal, half2), 0.0), 14.0);
+      float fresnel = pow(1.0 - max(normal.z, 0.0), 2.5);
 
-      float spec1 = pow(max(dot(normal, half1), 0.0), 42.0);
-      float spec2 = pow(max(dot(normal, half2), 0.0), 16.0);
-      float fresnel = pow(1.0 - max(dot(normal, viewDir), 0.0), 2.6);
-
-      vec3 glassBody = vec3(0.08, 0.055, 0.045) * 0.55;
+      vec3 glassBody = vec3(0.08, 0.055, 0.045) * 0.5;
       vec3 glassCol = mix(glassBody, refracted * 1.15, refractedAlpha);
-      glassCol += prismTint * edgeMask * 0.95;
-      glassCol += vec3(1.0, 0.96, 0.92) * spec1 * 0.72 * h;
-      glassCol += vec3(0.96, 0.40, 0.18) * spec2 * 0.45 * h;
-      glassCol += mix(vec3(0.95, 0.45, 0.22), vec3(1.0, 0.97, 0.93), 0.5) * fresnel * 0.65 * edgeMask;
+      glassCol += prismTint * edgeMask * 0.9;
+      glassCol += vec3(1.0, 0.96, 0.92) * spec1 * 0.68 * h;
+      glassCol += vec3(0.96, 0.40, 0.18) * spec2 * 0.42 * h;
+      glassCol += mix(vec3(0.95, 0.45, 0.22), vec3(1.0, 0.97, 0.93), 0.5) * fresnel * 0.6 * edgeMask;
 
       float glassAlpha = clamp(
-        refractedAlpha + (0.14 * h) + (edgeMask * 0.38) + (spec1 * 0.65 * h) + (spec2 * 0.35 * h),
+        refractedAlpha + (0.12 * h) + (edgeMask * 0.36) + (spec1 * 0.6 * h) + (spec2 * 0.32 * h),
         0.0,
         1.0
       );
 
-      float blend = smoothstep(0.0, 0.14, h);
-      vec3 finalRgb = mix(orig.rgb, glassCol, blend);
-      float finalA = mix(orig.a, glassAlpha, blend);
-
-      gl_FragColor = vec4(finalRgb, finalA);
+      float blend = smoothstep(0.0, 0.15, h);
+      gl_FragColor = vec4(mix(orig.rgb, glassCol, blend), mix(orig.a, glassAlpha, blend));
     }
   `;
 
@@ -238,7 +210,7 @@
   function renderSourceScene() {
     if (!ctx) return;
     const rect = hero.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     const w = Math.max(1, Math.floor(rect.width * dpr));
     const h = Math.max(1, Math.floor(rect.height * dpr));
 
@@ -382,13 +354,16 @@
   });
 
   const startTime = performance.now() * 0.001;
-  function tick() {
+  let heroVisible = true;
+  let rafId = 0;
+
+  function drawFrame() {
     const now = performance.now() * 0.001;
     const elapsed = now - startTime;
 
-    mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.1;
-    mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.1;
-    mouseActiveCurrent += (mouseActiveTarget - mouseActiveCurrent) * 0.08;
+    mouseCurrent.x += (mouseTarget.x - mouseCurrent.x) * 0.14;
+    mouseCurrent.y += (mouseTarget.y - mouseCurrent.y) * 0.14;
+    mouseActiveCurrent += (mouseActiveTarget - mouseActiveCurrent) * 0.1;
 
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -401,9 +376,43 @@
     gl.uniform1f(uStaticMode, paused ? 1.0 : 0.0);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
-    requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
+
+  function tick() {
+    if (!heroVisible) {
+      rafId = 0;
+      return;
+    }
+    drawFrame();
+    if (!paused) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = 0;
+    }
+  }
+
+  function ensureRunning() {
+    if (!rafId && heroVisible) {
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  // Pause WebGL loop automatically when Hero is scrolled off-screen
+  const heroVisObserver = new IntersectionObserver(
+    (entries) => {
+      heroVisible = entries[0]?.isIntersecting ?? true;
+      if (heroVisible) ensureRunning();
+    },
+    { threshold: 0.01 }
+  );
+  heroVisObserver.observe(hero);
+
+  toggleBtn?.addEventListener('click', () => {
+    if (!paused) ensureRunning();
+    else drawFrame();
+  });
+
+  ensureRunning();
 })();
 
 /* ==========================================================================
