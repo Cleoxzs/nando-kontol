@@ -151,24 +151,26 @@ img {
   );
 }
 
-/* Smoked Glass surface with @supports fallback */
+/* Smoked Glassmorphism surface with @supports fallback */
 .glass-surface {
   background: #141417;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 20px 50px -16px rgba(0, 0, 0, 0.8);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 24px 56px -16px rgba(0, 0, 0, 0.82);
 }
 
-@supports (backdrop-filter: blur(12px)) {
+@supports (backdrop-filter: blur(16px)) {
   .glass-surface {
     background: linear-gradient(
       145deg,
-      rgba(26, 26, 30, 0.82) 0%,
-      rgba(16, 16, 19, 0.74) 100%
+      rgba(40, 40, 46, 0.46) 0%,
+      rgba(20, 20, 24, 0.36) 55%,
+      rgba(232, 93, 42, 0.06) 100%
     );
-    backdrop-filter: blur(12px) saturate(120%);
-    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
   }
 }
 
@@ -367,8 +369,8 @@ img {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.045) 0%, rgba(10, 10, 11, 0) 52%),
-    radial-gradient(circle at 75% 78%, rgba(232, 93, 42, 0.09) 0%, rgba(10, 10, 11, 0) 48%);
+    radial-gradient(circle at 38% 42%, rgba(255, 255, 255, 0.09) 0%, rgba(10, 10, 11, 0) 42%),
+    radial-gradient(circle at 68% 58%, rgba(232, 93, 42, 0.22) 0%, rgba(168, 55, 18, 0.08) 36%, rgba(10, 10, 11, 0) 64%);
 }
 
 .hero-stage {
@@ -468,7 +470,7 @@ img {
 .folder-wrapper:hover .sheet-1 { transform: translateY(-8px); }
 .folder-wrapper:hover .sheet-2 { transform: translateY(-4px); }
 
-/* Front Matte-Obsidian Folder Cover */
+/* Front Frosted Smoked-Glass Folder Cover */
 .folder-front {
   position: absolute;
   inset: 22% 0 0 0;
@@ -482,10 +484,10 @@ img {
   width: 44%;
   height: 14%;
   border-radius: 14px 18px 0 0;
-  background: linear-gradient(180deg, #323237 0%, #202024 100%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(34, 34, 40, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-bottom: none;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
 .folder-front-body {
@@ -497,13 +499,47 @@ img {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: linear-gradient(155deg, #28282d 0%, #151518 46%, #0d0d0f 100%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #17171b;
+  border: 1px solid rgba(255, 255, 255, 0.26);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    0 24px 60px rgba(0, 0, 0, 0.82);
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(232, 93, 42, 0.14),
+    0 28px 70px rgba(0, 0, 0, 0.85);
   overflow: hidden;
+}
+
+@supports (backdrop-filter: blur(18px)) {
+  .folder-front-tab {
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+  }
+
+  .folder-front-body {
+    background: linear-gradient(
+      148deg,
+      rgba(54, 54, 62, 0.50) 0%,
+      rgba(22, 22, 26, 0.42) 48%,
+      rgba(16, 14, 15, 0.56) 100%
+    );
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+  }
+}
+
+/* Subtle diagonal glass reflection across the folder cover */
+.folder-front-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(255, 255, 255, 0.02) 32%,
+    transparent 52%,
+    rgba(232, 93, 42, 0.07) 100%
+  );
+  z-index: 1;
 }
 
 .folder-subtitle {
